@@ -1,4 +1,4 @@
-import { lookupKeyword } from "./keywords.js";
+ import { lookupKeyword } from "./keywords.js";
 import { type LexerError, LexerErrorKind, lexerErrorMessage } from "./LexerError.js";
 import type { LiteralValue, Token } from "./Token.js";
 import { TokenType } from "./TokenType.js";
@@ -53,7 +53,7 @@ function isNewline(c: string): boolean {
   return c === "\n" || c === "\r";
 }
 
-/** where an unterminated char literal stops consuming */
+// Where an unterminated char literal stops consuming.
 function isRecoveryBoundary(c: string): boolean {
   return (
     c === " " || c === "\t" || c === "\n" || c === "\r" ||
@@ -94,7 +94,7 @@ export class Lexer {
     return { tokens: this.tokens, errors: this.errors };
   }
 
-  // ---- dispatch ----
+  // ---- Dispatch ----
 
   private scanToken(): void {
     const c = this.advance();
@@ -149,7 +149,7 @@ export class Lexer {
     }
   }
 
-  // ---- identifiers / keywords ----
+  // ---- Identifiers / keywords ----
 
   private scanIdentifier(): void {
     while (isAlphaNumeric(this.peek())) this.advance();
@@ -160,7 +160,7 @@ export class Lexer {
     else this.addToken(type);
   }
 
-  // ---- numbers ----
+  // ---- Numbers ----
 
   private scanNumber(): void {
     while (isDigit(this.peek())) this.advance();
@@ -179,7 +179,7 @@ export class Lexer {
       }
     }
 
-    // letters/_ glued to a number make the whole run one bad token
+    // Letters/_ glued to a number make the whole run one bad token.
     if (isAlpha(this.peek())) {
       while (isAlphaNumeric(this.peek())) this.advance();
       this.addError(LexerErrorKind.MALFORMED_NUMERIC, this.currentLexeme());
@@ -201,13 +201,13 @@ export class Lexer {
     this.addToken(isFloat ? TokenType.FLOAT_LITERAL : TokenType.INTEGER_LITERAL, Number(lexeme));
   }
 
-  /** ".5" (and ".5abc") is one malformed float, not DOT + number */
+  // ".5" (and ".5abc") is one malformed float, not DOT + number.
   private scanLeadingDotNumber(): void {
     while (isAlphaNumeric(this.peek())) this.advance();
     this.addError(LexerErrorKind.MALFORMED_FLOAT, this.currentLexeme());
   }
 
-  // ---- strings ----
+  // ---- Strings ----
 
   private scanString(): void {
     let value = "";
@@ -215,7 +215,7 @@ export class Lexer {
 
     for (;;) {
       if (this.isAtEnd() || isNewline(this.peek())) {
-        // recover at the newline; it is scanned as whitespace next
+        // Recover at the newline; it is scanned as whitespace next.
         this.addError(LexerErrorKind.UNTERMINATED_STRING, this.currentLexeme());
         return;
       }
@@ -245,10 +245,10 @@ export class Lexer {
     if (valid) this.addToken(TokenType.STRING_LITERAL, value);
   }
 
-  // ---- characters ----
+  // ---- Characters ----
 
   private scanCharacter(): void {
-    // look ahead on this line for the closing quote
+    // Look ahead on this line for the closing quote.
     let i = this.current;
     let units = 0;
     let value = "";
@@ -290,13 +290,13 @@ export class Lexer {
     this.addToken(TokenType.CHAR_LITERAL, value);
   }
 
-  // ---- comments ----
+  // ---- Comments ----
 
   private skipLineComment(): void {
     while (!this.isAtEnd() && this.peek() !== "\n") this.advance();
   }
 
-  /** non-nesting */
+  // Non-nesting.
   private skipBlockComment(): void {
     while (!this.isAtEnd()) {
       if (this.peek() === "*" && this.peekNext() === "/") {
@@ -309,7 +309,7 @@ export class Lexer {
     this.addError(LexerErrorKind.UNTERMINATED_BLOCK_COMMENT, "/*");
   }
 
-  // ---- cursor helpers ----
+  // ---- Cursor helpers ----
 
   private isAtEnd(): boolean {
     return this.current >= this.source.length;
