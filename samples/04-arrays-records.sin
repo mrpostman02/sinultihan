@@ -1,0 +1,34 @@
+// 04-arrays-records.sin: records, arrays, pointers, functions
+
+matang Estudyante {
+    teksto ngalan;
+    tibuok edad;
+    tipik grado;
+}
+
+talaan tibuok mga_numero[5] = [1, 2, 3, 4, 5];
+talaan Estudyante klase[30];
+
+buhat tibuok sumada(talaan tibuok lista[], tibuok gidaghanon) {
+    tibuok kinatibuk_an = 0;
+    alang i gikan 0 hangtod gidaghanon - 1 {
+        kinatibuk_an = kinatibuk_an + lista[i];
+    }
+    ibalik kinatibuk_an;
+}
+
+buhat walay ipakita_estudyante(Estudyante e) {
+    ipakita(e.ngalan);
+    ipakita(e.edad);
+}
+
+sugod {
+    klase[0].ngalan = "Maria";
+    klase[0].edad = 19;
+    klase[0].grado = 92.5;
+
+    tudlo tibuok p = mga_numero[2];
+
+    ipakita(sumada(mga_numero, 5));
+    ipakita_estudyante(klase[0]);
+}

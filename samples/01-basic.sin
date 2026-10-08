@@ -1,0 +1,13 @@
+// 01-basic.sin: primitive types, literals, and declarations
+
+kanunay tibuok MAX_EDAD = 120;
+
+tibuok edad = 18;
+tipik gitas_on = 1.75;
+teksto ngalan = "Juan dela Cruz";
+letra inisyal = 'J';
+buleyano estudyante = tinuod;
+buleyano nagtrabaho = bakak;
+
+ipakita(edad);
+ipakita(ngalan);

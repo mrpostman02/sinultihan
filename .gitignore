@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+*.tsbuildinfo
+
+# Scan reports (keep the folder)
+output/*
+!output/.gitkeep
+
+# Generated sample (npm run gen:large)
+samples/large.sin
+
+# Test coverage / cache
+coverage/
+.vitest/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Environment
+.env
+.env.*
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini

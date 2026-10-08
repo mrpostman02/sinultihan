@@ -1,0 +1,29 @@
+// 02-control-flow.sin: conditionals and loops
+
+sugod {
+    tibuok edad = 0;
+    dawat(edad);
+
+    kung (edad >= 18 ug edad < 60) {
+        ipakita("Hamtong");
+    } apan kung (edad >= 60) {
+        ipakita("Tigulang");
+    } kundili {
+        ipakita("Bata pa");
+    }
+
+    tibuok i = 0;
+    samtang (i < 10) {
+        kung (i % 2 == 0 o dili (i != 5)) {
+            ipakita(i);
+        }
+        i = i + 1;
+    }
+
+    alang i gikan 1 hangtod 10 {
+        kung (i == 7) {
+            balik;
+        }
+        ipakita(i * 2);
+    }
+}

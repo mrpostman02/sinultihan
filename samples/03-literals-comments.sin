@@ -1,0 +1,24 @@
+// 03-literals-comments.sin: strings, escapes, characters, comments, operators
+
+/* Block comments
+   can span
+   several lines. */
+
+teksto pangumusta = "Maayong adlaw!";
+teksto duha_ka_linya = "Hello\nWorld";
+teksto kinutlo = "Quote: \"Hello\"";
+teksto agianan = "C:\\sinultihan\\samples";
+teksto tab = "a\tb";
+
+letra a = 'A';
+letra bag_o_linya = '\n';
+letra tab_letra = '\t';
+letra kinutlo_letra = '\'';
+letra backslash = '\\';
+
+// Arithmetic and comparison operators
+tibuok x = 10 + 20 - 3 * 4 / 2 % 5;
+buleyano tanan = x == 10 ug x != 11 o x < 1 ug x <= 2 o x > 3 ug x >= 4;
+buleyano balit_ad = dili tanan;  // word operators: ug, o, dili
+
+tipik pi = 3.14;   /* inline block comment */ tipik tunga = 0.5;

@@ -1,0 +1,68 @@
+// string values so tokens print readably
+export enum TokenType {
+  // keywords
+  SUGOD = "SUGOD",
+  BUHAT = "BUHAT",
+  KANUNAY = "KANUNAY",
+  MATANG = "MATANG",
+  TALAAN = "TALAAN",
+  TUDLO = "TUDLO",
+  WALAY = "WALAY",
+  KUNDILI = "KUNDILI",
+  APAN = "APAN",
+  KUNG = "KUNG",
+  SAMTANG = "SAMTANG",
+  ALANG = "ALANG",
+  GIKAN = "GIKAN",
+  BALIK = "BALIK",
+  HANGTOD = "HANGTOD",
+  DAWAT = "DAWAT",
+  IPAKITA = "IPAKITA",
+  IBALIK = "IBALIK",
+  TIBUOK = "TIBUOK",
+  TIPIK = "TIPIK",
+  TEKSTO = "TEKSTO",
+  LETRA = "LETRA",
+  BULEYANO = "BULEYANO",
+  TINUOD = "TINUOD",
+  BAKAK = "BAKAK",
+
+  // word operators
+  AND = "AND",
+  OR = "OR",
+  NOT = "NOT",
+
+  // generic token classes
+  IDENTIFIER = "IDENTIFIER",
+  INTEGER_LITERAL = "INTEGER_LITERAL",
+  FLOAT_LITERAL = "FLOAT_LITERAL",
+  STRING_LITERAL = "STRING_LITERAL",
+  CHAR_LITERAL = "CHAR_LITERAL",
+
+  // symbol operators
+  PLUS = "PLUS",
+  MINUS = "MINUS",
+  MULTIPLY = "MULTIPLY",
+  DIVIDE = "DIVIDE",
+  MODULO = "MODULO",
+  ASSIGN = "ASSIGN",
+  EQUAL = "EQUAL",
+  NOT_EQUAL = "NOT_EQUAL",
+  LESS_THAN = "LESS_THAN",
+  LESS_EQUAL = "LESS_EQUAL",
+  GREATER_THAN = "GREATER_THAN",
+  GREATER_EQUAL = "GREATER_EQUAL",
+
+  // delimiters
+  LEFT_PAREN = "LEFT_PAREN",
+  RIGHT_PAREN = "RIGHT_PAREN",
+  LEFT_BRACE = "LEFT_BRACE",
+  RIGHT_BRACE = "RIGHT_BRACE",
+  LEFT_BRACKET = "LEFT_BRACKET",
+  RIGHT_BRACKET = "RIGHT_BRACKET",
+  COMMA = "COMMA",
+  SEMICOLON = "SEMICOLON",
+  DOT = "DOT",
+
+  EOF = "EOF",
+}

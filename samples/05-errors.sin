@@ -1,0 +1,13 @@
+// 05-errors.sin: intentional lexical errors (scanning continues after each)
+
+tibuok x = .5;
+tipik y = 5.;
+tibuok z = 32432bace12awf;
+tibuok w = 01;
+teksto t = "wala gisirad-an
+letra c = 'ab';
+tibuok k = 10 @ 2;
+
+// Valid code after the errors is still tokenized:
+tibuok okay = 20;
+ipakita(okay);
