@@ -1,10 +1,10 @@
-# Sinultihan
+﻿# Sinultihan
 
-Lexer (scanner) for the Sinultihan language, written in TypeScript.
+Lexer and parser for the Sinultihan language, written in TypeScript.
 Sinultihan - A Cebuano-Oriented, Statically Typed Imperative Programming Language.
 
 ```text
-source -> Lexer -> Token[] + LexerError[] -> console table / report file
+source -> Lexer -> Token[] -> Parser -> Program AST + ParserError[]
 ```
 
 ## Setup
@@ -23,6 +23,7 @@ npm run gen:large   # creates samples/large.sin (not committed)
 | `npm run scan -- <file.sin> --out output/report.txt` | Also save the full report to a file |
 | `npm run scan -- <file.sin> --summary` | Hide the token table in the console (for large files) |
 | `npm run gen:large -- [blocks] [outFile]` | Regenerate `samples/large.sin` (default 1000 blocks = 6000 statements) |
+| `npm run parse -- <file.sin> [--ast] [--out report.txt]` | Parse a file; optionally display the AST or save a report |
 | `npm test` | Run the unit tests |
 | `npm run typecheck` | Type-check with `tsc` |
 
@@ -41,7 +42,8 @@ npm run scan -- samples/large.sin --summary
 
 ```text
 src/lexer/   TokenType, Token, LexerError, keywords, Lexer
-src/cli/     scan.ts (CLI), format.ts (table/report)
+src/parser/  Parser, ParserError, AST types
+src/cli/     scan.ts, parse.ts, format.ts (CLI and reports)
 src/index.ts public API + `npm run dev` demo
 samples/     demo programs (05-errors.sin has intentional errors)
 tests/       vitest suites
@@ -68,3 +70,27 @@ Each token has `type`, `lexeme`, `literal` (for literals), `line`, and `column` 
 - `//` line comments and `/* */` block comments (not nested) are skipped.
 - Lone `!` is an unknown symbol; only `!=` is an operator.
 - Errors don't stop scanning. The scanner reports each one and keeps going.
+
+## Parser
+
+Sinultihan uses a **handwritten, top-down predictive recursive descent parser**
+to construct an Abstract Syntax Tree (AST). Grammar rules are methods that call
+one another. Custom helpers such as `peek()` inspect tokens and `consume()`
+require expected tokens. The complete parser uses additional lookahead to
+distinguish user-defined array declarations from array access.
+
+The parser supports expressions with precedence, assignments, input/output,
+conditionals, loops, functions, reference parameters, returns, arrays, aliases,
+and records. It follows the supplied development guide, including `apan kung`
+and `alang tibuok i gikan 1 hangtod 5 { ... }`.
+
+```bash
+npm run parse -- samples/parser/01-minimal.sin
+npm run parse -- samples/parser/08-full-program.sin --ast
+npm run parse -- samples/parser/07-syntax-errors.sin
+```
+
+The CLI rejects lexical errors before parsing. Syntax errors include line/column
+and exit with status 1. Recovery collects multiple syntax errors. Library API:
+`parse(scan(source).tokens)` returns `{ ast, errors }`; check lexer errors first.
+Invalid syntax produces a null AST. Semantic analysis remains a separate phase.

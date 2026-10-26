@@ -1,0 +1,5 @@
+sugod() {
+    tibuok result = (10 + 5) * 2 - 8 / 4 % 2;
+    buleyano ok = dili bakak ug result >= 1 o result != 0;
+    ipakita(-result, tibuok(9.99), result <= 30, result > 0);
+}

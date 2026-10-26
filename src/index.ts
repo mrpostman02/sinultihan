@@ -25,3 +25,6 @@ if (isMain) {
   console.log(formatTokenTable(result.tokens));
   console.log(`\nLexical Errors:\n${formatErrorList(result.errors)}`);
 }
+export { Parser, parse, type ParserResult } from "./parser/Parser.js";
+export { ParserError } from "./parser/ParserError.js";
+export type * from "./parser/AST.js";

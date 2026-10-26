@@ -1,0 +1,7 @@
+kanunay tibuok MAX = 100;
+tibuok global;
+sugod() {
+    tibuok edad = 18;
+    teksto ngalan;
+    ipakita(edad);
+}

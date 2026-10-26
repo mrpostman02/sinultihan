@@ -1,0 +1,10 @@
+matang Numero = tibuok;
+matang Estudyante = talaan { teksto ngalan; tibuok edad; };
+sugod() {
+    tibuok[] numeros = [10, 20, 30];
+    Estudyante[] klase;
+    Estudyante bata;
+    bata.ngalan = "Maria";
+    numeros[0] = 100;
+    ipakita(numeros[1], bata.ngalan);
+}

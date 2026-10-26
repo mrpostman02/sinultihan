@@ -1,35 +1,36 @@
 {
-  "name": "sinultihan",
-  "version": "0.1.0",
-  "description": "Lexer (scanner) for the Sinultihan programming language, written in TypeScript.",
-  "type": "module",
-  "main": "src/index.ts",
-  "scripts": {
-    "dev": "tsx src/index.ts",
-    "scan": "tsx src/cli/scan.ts",
-    "gen:large": "tsx scripts/generate-large.ts",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "test:watch": "vitest"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/mrpostman02/sinultihan.git"
-  },
-  "keywords": [
-    "sinultihan",
-    "lexer",
-    "scanner",
-    "compiler"
-  ],
-  "bugs": {
-    "url": "https://github.com/mrpostman02/sinultihan/issues"
-  },
-  "homepage": "https://github.com/mrpostman02/sinultihan#readme",
-  "devDependencies": {
-    "@types/node": "^26.6.4",
-    "tsx": "^4.23.15",
-    "typescript": "^7.0.2",
-    "vitest": "^5.0.3"
-  }
+    "name":  "sinultihan",
+    "version":  "0.1.0",
+    "description":  "Lexer (scanner) for the Sinultihan programming language, written in TypeScript.",
+    "type":  "module",
+    "main":  "src/index.ts",
+    "scripts":  {
+                    "dev":  "tsx src/index.ts",
+                    "scan":  "tsx src/cli/scan.ts",
+                    "gen:large":  "tsx scripts/generate-large.ts",
+                    "typecheck":  "tsc --noEmit",
+                    "test":  "vitest run",
+                    "test:watch":  "vitest",
+                    "parse":  "tsx src/cli/parse.ts"
+                },
+    "repository":  {
+                       "type":  "git",
+                       "url":  "git+https://github.com/mrpostman02/sinultihan.git"
+                   },
+    "keywords":  [
+                     "sinultihan",
+                     "lexer",
+                     "scanner",
+                     "compiler"
+                 ],
+    "bugs":  {
+                 "url":  "https://github.com/mrpostman02/sinultihan/issues"
+             },
+    "homepage":  "https://github.com/mrpostman02/sinultihan#readme",
+    "devDependencies":  {
+                            "@types/node":  "^26.6.4",
+                            "tsx":  "^4.23.15",
+                            "typescript":  "^7.0.2",
+                            "vitest":  "^5.0.3"
+                        }
 }

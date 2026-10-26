@@ -1,0 +1,8 @@
+sugod() {
+    tibuok ihap = 0;
+    kung (ihap > 5) {} apan kung (ihap == 5) {} kundili { ipakita(ihap); }
+    samtang (ihap < 5) { ihap = ihap + 1; }
+    alang tibuok i gikan 1 hangtod 5 { ipakita(i); }
+    balik { ihap = ihap - 1; } hangtod (ihap == 0);
+    { ipakita("nested block"); }
+}

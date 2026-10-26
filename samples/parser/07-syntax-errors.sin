@@ -1,0 +1,11 @@
+sugod() {
+    tibuok edad = 20
+    ipakita(edad);
+    kung (edad >= 18 {
+        ipakita("Adult");
+    }
+    tibuok score = ;
+    ipakita(score);
+    tibuok valid = 100;
+    ipakita(valid);
+}

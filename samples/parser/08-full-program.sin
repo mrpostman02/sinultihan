@@ -1,0 +1,26 @@
+matang Numero = tibuok;
+matang Estudyante = talaan { teksto ngalan; tibuok edad; };
+kanunay tibuok MAX = 5;
+buhat tibuok dugang(tibuok a, tibuok b) { ibalik a + b; }
+buhat walay bawasi(tudlo tibuok kwenta) { kwenta = kwenta - 1; ibalik; }
+sugod() {
+    tibuok[] numeros = [10, 20, 30];
+    Estudyante[] klase;
+    Estudyante bata;
+    bata.ngalan = "Maria";
+    dawat(bata.edad);
+    dawat(numeros[0]);
+    tibuok ihap = dugang(1, 2);
+    dawat(ihap);
+    tipik bili = 9.99;
+    letra marka = 'A';
+    buleyano ok = dili bakak ug ihap >= 0 o ihap != 1;
+    numeros[1] = tibuok(bili) + 2 * 3 / 1 % 4 - -1;
+    kung (ihap > MAX) { ipakita("high"); }
+    apan kung (ihap == MAX) { ipakita("equal"); }
+    apan kung (ihap < 0) {} kundili { ipakita(bata.ngalan, marka); }
+    samtang (ihap <= MAX) { ihap = ihap + 1; }
+    alang tibuok i gikan 1 hangtod MAX { ipakita(i, numeros[i - 1]); }
+    balik { bawasi(ihap); } hangtod (ihap == 0);
+    { Numero result = dugang(ihap, 2); ipakita(result); }
+}

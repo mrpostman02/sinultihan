@@ -1,0 +1,3 @@
+buhat tibuok dugang(tibuok a, tibuok b) { ibalik a + b; }
+buhat walay bawasi(tudlo tibuok kwenta) { kwenta = kwenta - 1; ibalik; }
+sugod() { tibuok result = dugang(3, 4); bawasi(result); ipakita(result); }

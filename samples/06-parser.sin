@@ -1,0 +1,4 @@
+sugod() {
+    tibuok edad = 18;
+    ipakita(edad);
+}
