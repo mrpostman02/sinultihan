@@ -1,0 +1,36 @@
+sugod() {
+    tibuok edad = 20;
+    tibuok puntos = 85;
+
+    // the kung here handle has the kung, conditions and braces 
+    kung (edad >= 18) {
+        // another kung napud here
+        kung (puntos >= 90) {
+            ipakita("Excellent");
+        } apan kung (puntos >= 75) { // else if
+            // block belongs to the inner kung (puntos >= 90)
+            ipakita("Passed");
+        } kundili { // else part
+            // inner else: the outer body's closing brace has not been reached
+            ipakita("Try again");
+        }
+    } apan kung (edad >= 13) { // else if
+        // the previous } closed the outer body, so this is an outer branch
+        ipakita("Teenager");
+    } kundili { // else part
+        // outer else: belongs to kung (edad >= 18), after its apan kung branch
+        ipakita("Child");
+    }
+
+    // no inner else: the } after the inner body closes the enclosing outer body
+    kung (edad >= 18) {
+        kung (puntos >= 90) {
+            ipakita("Excellent adult");
+        }
+    } kundili {
+        // this belongs to kung (edad >= 18), even though the inner kung has no else
+        ipakita("Not an adult");
+    }
+
+    ipakita("After the outer if");
+}

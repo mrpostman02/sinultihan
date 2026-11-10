@@ -1,10 +1,10 @@
 sugod() {
-    tibuok edad = 20
+    tibuok edad = 20;
     ipakita(edad);
-    kung (edad >= 18 {
+    kung (edad >= 18) {
         ipakita("Adult");
     }
-    tibuok score = ;
+    tibuok score = 10;
     ipakita(score);
     tibuok valid = 100;
     ipakita(valid);

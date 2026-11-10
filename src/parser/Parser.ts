@@ -8,7 +8,7 @@ const literals = new Set([T.INTEGER_LITERAL, T.FLOAT_LITERAL, T.STRING_LITERAL, 
 const precedence: readonly (readonly T[])[] = [[T.OR], [T.AND], [T.EQUAL, T.NOT_EQUAL], [T.LESS_THAN, T.LESS_EQUAL, T.GREATER_THAN, T.GREATER_EQUAL], [T.PLUS, T.MINUS], [T.MULTIPLY, T.DIVIDE, T.MODULO]];
 const starters = new Set([...primitives, T.KUNG, T.SAMTANG, T.ALANG, T.BALIK, T.DAWAT, T.IPAKITA, T.IBALIK, T.LEFT_BRACE, T.IDENTIFIER]);
 const globals = new Set([...primitives, T.KANUNAY, T.MATANG, T.BUHAT, T.SUGOD, T.IDENTIFIER]);
-/** Handwritten predictive recursive descent; expressions use precedence levels. */
+/** Handwritten predictive recursive; expressions use precedence levels. */
 export class Parser {
   private current = 0;
   private errors: ParserError[] = [];
@@ -101,6 +101,8 @@ export class Parser {
     while (!this.check(T.RIGHT_BRACE) && !this.isAtEnd()) {
       const before = this.current;
       try { statements.push(this.statement()); }
+      // The nearest active block catches errors from its statements, including a
+      // nested kung's condition. Save the error, then skip to a recovery point.
       catch (error) { this.record(error); this.synchronize(before, false); }
     }
     this.consume(T.RIGHT_BRACE);
@@ -126,13 +128,36 @@ export class Parser {
       const value = this.check(T.SEMICOLON) ? null : this.expression(); this.consume(T.SEMICOLON);
       return { kind: "ReturnStatement", value, ...this.location(start) };
     }
+
+    // this kung where it begins the current statement kung (expression)
     if (this.match(T.KUNG)) {
-      const condition = this.condition(); const thenBranch = this.block();
+      // this part requires the expression when mismatch throw the current line and column
+      // ex. if this is an inner kung, a condition error propagates to the outer body's
+      const condition = this.condition();
+      // errors in statements inside this body are caught by this body's block()
+      const thenBranch = this.block();
+
+      // store each 'apan kung' in the order appears
       const elseIfBranches: { condition: A.Expression; body: A.BlockStatement }[] = [];
-      while (this.match(T.APAN)) { this.consume(T.KUNG); const condition = this.condition(); elseIfBranches.push({ condition, body: this.block() }); }
+
+      // holds the apan kungs, tapos repeat the successful else-if blocks
+      while (this.match(T.APAN)) {
+        // checking here if apan follows kung to complete the apan kung, a different token causes the ParserError
+        this.consume(T.KUNG);
+        // require its own parenthesized condition
+        const condition = this.condition();
+
+        // the apan kung requires the condtion, body and a block here
+        elseIfBranches.push({ condition, body: this.block() });
+      }
+
+      // optional ang kundili na pede ang {} pero required ang body with no condition
       const elseBranch = this.match(T.KUNDILI) ? this.block() : null;
+      // return the if node with all branches and the statement's source location
       return { kind: "IfStatement", condition, thenBranch, elseIfBranches, elseBranch, ...this.location(start) };
     }
+
+
     if (this.match(T.SAMTANG)) {
       const condition = this.condition(); const body = this.block();
       return { kind: "WhileStatement", condition, body, ...this.location(start) };
@@ -188,7 +213,6 @@ export class Parser {
     while (this.match(...operators)) {
       const operator = this.previous().lexeme; const right = this.expression(level + 1);
       left = { kind: "BinaryExpression", operator, left, right, ...this.location(start) };
-      // Relational tail is optional, not recursive (guide section 33).
       if (level === 3) break;
     }
     return left;
@@ -216,10 +240,14 @@ export class Parser {
   }
   private record(error: unknown): void { if (!(error instanceof ParserError)) throw error; this.errors.push(error); }
   private synchronize(before: number, topLevel: boolean): void {
+    // Count braces encountered during recovery only, not all enclosing blocks.
+    // Ignore statement starters and semicolons inside a nested block being skipped.
     let depth = 0;
     while (!this.isAtEnd()) {
       if (depth === 0) {
+        // Preserve this closing brace so the active block() can consume it.
         if (!topLevel && this.check(T.RIGHT_BRACE)) return;
+        // Resume at a new statement/declaration only after the parser has advanced.
         if (this.current > before && (topLevel ? globals : starters).has(this.peek().type)) return;
         if (this.match(T.SEMICOLON)) return;
       }
@@ -235,6 +263,8 @@ export class Parser {
   private advance(): Token { const token = this.peek(); if (!this.isAtEnd()) this.current++; return token; }
   private match(...types: readonly T[]): boolean { if (!types.includes(this.peek().type)) return false; this.advance(); return true; }
   private consume(type: T, message = `Expected ${type}.`): Token {
+    // A mismatch throws without advancing. ParserError uses the current token's
+    // line/column: a missing ')' before '{' is therefore reported at the '{'.
     if (!this.check(type)) throw new ParserError(message, this.peek(), [type]);
     return this.advance();
   }
