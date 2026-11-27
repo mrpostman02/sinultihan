@@ -1,4 +1,3 @@
-import { register } from "node:module";
 import type { Statement, Expression, Position, Program } from "../parser/AST.js";
 import { Scope } from "./Scope.js";
 import { TokenType as T } from "../lexer/TokenType.js";
