@@ -1,0 +1,80 @@
+kanunay tibuok MAX_ITEMS = 100;
+kanunay teksto STORE_NAME = "Bai Store";
+kanunay tibuok MAX_ITEMS = 200;
+tibuok global_stock = 20;
+teksto location = "Davao";
+sugod() {
+    tibuok edad = 18;
+    tibuok stock = 15;
+    tibuok price = 25;
+    tibuok sold = 0;
+    teksto customer = "Ana";
+    teksto status = "ready";
+    tipik tax = 1.5;
+    buleyano available = tinuod;
+    tibuok stock = 11;
+    teksto customer = "Ben";
+    ipakita(STORE_NAME);
+    ipakita(location);
+    ipakita(edad);
+    ipakita(unknown_a);
+    stock = 14;
+    unknown_b = 12;
+    edad = "old";
+    MAX_ITEMS = 99;
+    ipakita(unknown_c);
+    ipakita(stock);
+    price = "cheap";
+    sold = 2;
+    ipakita(sold);
+    {
+        ipakita(customer);
+        ipakita(unknown_d);
+        unknown_e = 1;
+        status = "processing";
+        ipakita(status);
+        stock = 13;
+        MAX_ITEMS = 98;
+        ipakita(price);
+    }
+    customer = "Carla";
+    price = 30;
+    ipakita(customer);
+    unknown_f = 3;
+    sold = "many";
+    ipakita(unknown_g);
+    ipakita(global_stock);
+    {
+        ipakita(unknown_h);
+        stock = 12;
+        unknown_i = 4;
+        ipakita(STORE_NAME);
+        edad = 19;
+        ipakita(edad);
+    }
+    status = "closed";
+    ipakita(status);
+    MAX_ITEMS = 97;
+    price = "forty";
+    ipakita(unknown_j);
+    unknown_k = 8;
+    ipakita(location);
+    stock = 10;
+    sold = 4;
+    ipakita(stock);
+    ipakita(sold);
+    {
+        ipakita(customer);
+        ipakita(unknown_l);
+        unknown_m = 10;
+        price = 35;
+        ipakita(price);
+    }
+    customer = "Dana";
+    ipakita(customer);
+    ipakita(available);
+    ipakita(tax);
+    stock = 9;
+    sold = 5;
+    ipakita(stock);
+}

@@ -11,7 +11,8 @@
                     "typecheck":  "tsc --noEmit",
                     "test":  "vitest run",
                     "test:watch":  "vitest",
-                    "parse":  "tsx src/cli/parse.ts"
+                    "parse":  "tsx src/cli/parse.ts",
+                    "check": "tsx src/cli/check.ts"
                 },
     "repository":  {
                        "type":  "git",
