@@ -1,0 +1,12 @@
+tibuok base = 10;
+
+buhat tibuok dugang(tibuok kantidad) {
+    tibuok resulta = base + kantidad;
+    ibalik resulta;
+}
+
+sugod() {
+    tibuok ihap = 2;
+    ihap = dugang(ihap);
+    ipakita(ihap);
+}

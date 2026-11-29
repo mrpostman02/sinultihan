@@ -6,6 +6,7 @@ import { SemanticAnalyzer } from "../semantic/SemanticAnalyzer.js";
 
 const args = process.argv.slice(2);
 
+// Check one file and report errors from each completed phase.
 function run(): void {
     const file = args[0];
 

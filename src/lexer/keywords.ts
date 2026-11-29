@@ -34,6 +34,7 @@ export const KEYWORDS: ReadonlyMap<string, TokenType> = new Map([
   ["dili", TokenType.NOT],
 ]);
 
+// Look up a keyword by its exact spelling.
 export function lookupKeyword(lexeme: string): TokenType | undefined {
   return KEYWORDS.get(lexeme);
 }

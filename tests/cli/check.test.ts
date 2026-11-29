@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
 
+// Run the checker and capture its report.
 const cli = (...args: string[]) =>
     spawnSync(
         process.execPath,

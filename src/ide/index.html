@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ceb">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111417">
+    <title>Sinultihan IDE</title>
+    <link rel="stylesheet" href="./style.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-content">
+        <h1><span class="brand-mark" aria-hidden="true">&gt;_</span> Sinultihan IDE</h1>
+        <div class="toolbar file-tools">
+          <select id="ui-language" aria-label="Language sa IDE" data-copy-label="language">
+            <option value="ceb" lang="ceb">Bisaya</option>
+            <option value="en" lang="en">English</option>
+          </select>
+          <input id="open-file" type="file" accept=".sin,text/plain">
+          <label class="button file-button" for="open-file" data-copy="openFile">Ablihi ang file</label>
+          <button id="download" type="button" data-copy="download">I-download</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="sidebar" aria-label="Mga program ug variable nga bantayan" data-copy-label="sidebar">
+        <section class="panel program-panel" aria-labelledby="program-heading">
+          <div class="panel-header"><h2 id="program-heading" data-copy="program">Programa</h2></div>
+          <div class="program-body">
+            <label for="program-picker" data-copy="switchProgram">Pili og program</label>
+            <select id="program-picker"></select>
+            <div id="program-guide" class="program-guide">
+              <h3 id="program-title"></h3>
+              <p id="program-description"></p>
+              <dl>
+                <dt data-copy="expected">Dapat nga resulta</dt>
+                <dd><code id="program-result"></code></dd>
+              </dl>
+            </div>
+          </div>
+        </section>
+        <section class="panel" aria-labelledby="watch-heading">
+          <div class="panel-header"><h2 id="watch-heading" data-copy="watch">Bantayi</h2></div>
+          <form id="watch-form" class="watch-form">
+            <input id="watch-name" type="text" placeholder="Ngalan sa variable" aria-label="Ngalan sa variable" data-copy-label="variable" data-copy-placeholder="variable" autocomplete="off" pattern="[A-Za-z_][A-Za-z0-9_]*" required>
+            <button type="submit" data-copy="add">I-add</button>
+          </form>
+          <ul id="watches" class="watches"></ul>
+          <p class="watch-help" data-copy="watchHelp">I-add ang variable para makita ang value kung naka-pause.</p>
+        </section>
+      </aside>
+
+      <div class="workbench">
+        <section class="panel editor-panel" aria-label="Code editor" data-copy-label="sourceEditor">
+          <div class="panel-header editor-header">
+            <h2 id="filename" class="file-tab">debug.sin</h2>
+            <div class="toolbar editor-tools">
+              <button id="suggest" type="button" title="Ctrl+Space" data-copy="autocomplete">Mga suggestion</button>
+              <select id="template" aria-label="I-insert ang template" data-copy-label="insertTemplate">
+                <option value="">I-insert ang template</option>
+              </select>
+            </div>
+          </div>
+          <div class="editor-area">
+            <pre id="gutter" class="gutter" aria-hidden="true"></pre>
+            <div class="editor">
+              <pre id="paint" class="source-paint" aria-hidden="true"></pre>
+              <textarea id="source" aria-label="Code sa Sinultihan" data-copy-label="sourceCode" aria-describedby="editor-help" autocomplete="off" autocapitalize="off" spellcheck="false" wrap="off"></textarea>
+            </div>
+            <div id="completions" class="completions" aria-label="Mga suggestion sa code" data-copy-label="codeSuggestions" hidden></div>
+          </div>
+          <div class="editor-footer">
+            <span id="editor-help"><kbd>Ctrl</kbd> + <kbd>Space</kbd> <span data-copy="shortcutHelp">para sa suggestions</span></span>
+            <div class="toolbar" role="group" aria-label="Run controls" data-copy-label="runControls">
+              <button id="debug" type="button" data-copy="startDebug">I-debug</button>
+              <button id="run" class="primary" type="button" data-copy="run">I-run</button>
+            </div>
+          </div>
+          <div id="debug-controls" class="debug-controls toolbar" role="group" aria-label="Debug controls" data-copy-label="traceControls" hidden>
+            <button id="step" type="button" data-copy="stepInto" disabled>Step into</button>
+            <button id="next" type="button" data-copy="stepOver" disabled>Step over</button>
+            <button id="resume" type="button" data-copy="resume" disabled>Padayon</button>
+            <button id="stop" type="button" data-copy="stop" disabled>Hunong</button>
+          </div>
+        </section>
+
+        <section class="panel console-panel" aria-labelledby="console-heading">
+          <div class="panel-header">
+            <h2 id="console-heading" data-copy="console">Console</h2>
+            <p id="status" class="status" role="status">Ready na</p>
+          </div>
+          <div class="console-body">
+            <div class="console-field">
+              <div class="input-heading">
+                <label for="stdin" data-copy="input">Input</label>
+                <span id="input-help" data-copy="inputHelp">Usa ka value kada line</span>
+              </div>
+              <textarea id="stdin" rows="3" spellcheck="false" aria-describedby="input-help"></textarea>
+            </div>
+            <div class="console-field">
+              <h3 id="output-label" data-copy="output">Resulta</h3>
+              <pre id="output" role="log" aria-labelledby="output-label" data-empty-message="Wala pay resulta" tabindex="0"></pre>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

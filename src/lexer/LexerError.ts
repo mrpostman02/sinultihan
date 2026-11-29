@@ -34,12 +34,25 @@ const MESSAGES: Record<LexerErrorKind, string> = {
   [LexerErrorKind.UNTERMINATED_BLOCK_COMMENT]: "Unterminated block comment",
 };
 
-export function lexerErrorMessage(kind: LexerErrorKind, lexeme?: string): string {
-  const base = MESSAGES[kind];
+const BINISAYA_MESSAGES: Record<LexerErrorKind, string> = {
+  [LexerErrorKind.UNKNOWN_SYMBOL]: "Wala mailhi ang symbol",
+  [LexerErrorKind.MALFORMED_INTEGER]: "Dili puwede magsugod og zero ang numero",
+  [LexerErrorKind.MALFORMED_FLOAT]: "Kinahanglan og digit sa duha ka side sa decimal point",
+  [LexerErrorKind.MALFORMED_NUMERIC]: "Dili puwede idikit ang letra o '_' sa likod sa numero",
+  [LexerErrorKind.UNTERMINATED_STRING]: "Kulang og closing quote ang text",
+  [LexerErrorKind.INVALID_STRING_ESCAPE]: "Sayop ang escape sequence sa text",
+  [LexerErrorKind.INVALID_CHARACTER]: "Usa ra ka character o escape sequence ang puwede diri",
+  [LexerErrorKind.UNTERMINATED_CHARACTER]: "Kulang og closing quote ang character",
+  [LexerErrorKind.UNTERMINATED_BLOCK_COMMENT]: "Kulang og '*/' sa comment",
+};
+
+// Build the message for a lexical error.
+export function lexerErrorMessage(kind: LexerErrorKind, lexeme?: string, language: "en" | "ceb" = "en"): string {
+  const base = language === "ceb" ? BINISAYA_MESSAGES[kind] : MESSAGES[kind];
   return lexeme === undefined ? `${base}.` : `${base} ${JSON.stringify(lexeme)}.`;
 }
 
-/** Sayop sa Letra [Linya 3, Kolum 16]: <message> */
+// Format a lexical error with its source location.
 export function formatLexerError(error: LexerError): string {
   return `Sayop sa Letra [Linya ${error.line}, Kolum ${error.column}]: ${error.message}`;
 }

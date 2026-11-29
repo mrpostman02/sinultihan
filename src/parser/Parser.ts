@@ -8,15 +8,17 @@ const literals = new Set([T.INTEGER_LITERAL, T.FLOAT_LITERAL, T.STRING_LITERAL, 
 const precedence: readonly (readonly T[])[] = [[T.OR], [T.AND], [T.EQUAL, T.NOT_EQUAL], [T.LESS_THAN, T.LESS_EQUAL, T.GREATER_THAN, T.GREATER_EQUAL], [T.PLUS, T.MINUS], [T.MULTIPLY, T.DIVIDE, T.MODULO]];
 const starters = new Set([...primitives, T.KUNG, T.SAMTANG, T.ALANG, T.BALIK, T.DAWAT, T.IPAKITA, T.IBALIK, T.LEFT_BRACE, T.IDENTIFIER]);
 const globals = new Set([...primitives, T.KANUNAY, T.MATANG, T.BUHAT, T.SUGOD, T.IDENTIFIER]);
-/** Handwritten predictive recursive; expressions use precedence levels. */
+// Parse the language with handwritten grammar rules.
 export class Parser {
   private current = 0;
   private errors: ParserError[] = [];
+  // Require a token stream with one end-of-file token.
   constructor(private readonly tokens: readonly Token[]) {
     if (!tokens.length || tokens[tokens.length - 1]?.type !== T.EOF || tokens.slice(0, -1).some(t => t.type === T.EOF)) {
       throw new TypeError("Expected lexer tokens ending in exactly one EOF token.");
     }
   }
+  // Parse a fresh program and collect syntax errors.
   parse(): ParserResult {
     this.current = 0;
     this.errors = [];
@@ -25,6 +27,7 @@ export class Parser {
     // A recovered tree is useful internally, but never expose an incomplete program.
     return { ast: this.errors.length ? null : ast, errors: [...this.errors] };
   }
+  // Read global declarations followed by the main block.
   private program(): A.Program {
     const start = this.peek();
     const declarations: A.GlobalDeclaration[] = [];
@@ -39,12 +42,14 @@ export class Parser {
     this.consume(T.EOF, "Expected end of file after main function.");
     return { kind: "Program", globals: declarations, main: { kind: "MainFunction", body: block.statements, ...this.location(mainStart) }, ...this.location(start) };
   }
+  // Choose the grammar rule for a top-level declaration.
   private globalDeclaration(): A.GlobalDeclaration {
     if (this.match(T.KANUNAY)) return this.constantDeclaration(this.previous());
     if (this.match(T.BUHAT)) return this.functionDeclaration(this.previous());
     if (this.match(T.MATANG)) return this.typeDeclaration(this.previous());
     return this.declaration();
   }
+  // Read a primitive, named, array, or allowed void type.
   private type(allowVoid = false): A.TypeNode {
     const start = this.peek();
     let result: A.TypeNode;
@@ -57,20 +62,24 @@ export class Parser {
     }
     return result;
   }
+  // Return the type name used in declaration summaries.
   private typeName(type: A.TypeNode): string {
     return type.kind === "ArrayType" ? `${this.typeName(type.elementType)}[]` : type.kind === "VoidType" ? "walay" : type.name;
   }
+  // Read a variable declaration and its optional initial value.
   private declaration(): A.Declaration {
     const start = this.peek(); const type = this.type(); const name = this.consume(T.IDENTIFIER, "Expected variable name after type.").lexeme;
     const initializer = this.match(T.ASSIGN) ? this.expression() : null;
     this.consume(T.SEMICOLON, "Expected ';' after declaration.");
     return { kind: "Declaration", name, type, dataType: this.typeName(type), initializer, ...this.location(start) };
   }
+  // Read a constant declaration and its required value.
   private constantDeclaration(start: Token): A.ConstantDeclaration {
     const type = this.type(); const name = this.consume(T.IDENTIFIER).lexeme;
     this.consume(T.ASSIGN); const initializer = this.expression(); this.consume(T.SEMICOLON);
     return { kind: "ConstantDeclaration", name, type, dataType: this.typeName(type), initializer, ...this.location(start) };
   }
+  // Read a function signature, parameters, and body.
   private functionDeclaration(start: Token): A.FunctionDeclaration {
     const returnType = this.type(true); const name = this.consume(T.IDENTIFIER).lexeme;
     this.consume(T.LEFT_PAREN); const parameters: A.Parameter[] = [];
@@ -82,6 +91,7 @@ export class Parser {
     this.consume(T.RIGHT_PAREN); const body = this.block();
     return { kind: "FunctionDeclaration", name, returnType, parameters, body, ...this.location(start) };
   }
+  // Read a type alias or a record with its fields.
   private typeDeclaration(start: Token): A.TypeDeclaration {
     const name = this.consume(T.IDENTIFIER).lexeme; this.consume(T.ASSIGN);
     if (this.match(T.TALAAN)) {
@@ -96,6 +106,7 @@ export class Parser {
     const type = this.type(); this.consume(T.SEMICOLON);
     return { kind: "TypeAliasDeclaration", name, type, ...this.location(start) };
   }
+  // Read statements inside braces and recover from syntax errors.
   private block(): A.BlockStatement {
     const start = this.consume(T.LEFT_BRACE); const statements: A.Statement[] = [];
     while (!this.check(T.RIGHT_BRACE) && !this.isAtEnd()) {
@@ -108,10 +119,12 @@ export class Parser {
     this.consume(T.RIGHT_BRACE);
     return { kind: "BlockStatement", statements, ...this.location(start) };
   }
+  // Look ahead to tell a declaration apart from an assignment or call.
   private looksLikeDeclaration(): boolean {
     return primitives.has(this.peek().type) || (this.check(T.IDENTIFIER) &&
       (this.peek(1).type === T.IDENTIFIER || (this.peek(1).type === T.LEFT_BRACKET && this.peek(2).type === T.RIGHT_BRACKET && this.peek(3).type === T.IDENTIFIER)));
   }
+  // Read the statement that starts at the current token.
   private statement(): A.Statement {
     const start = this.peek();
     if (this.looksLikeDeclaration()) return this.declaration();
@@ -129,31 +142,20 @@ export class Parser {
       return { kind: "ReturnStatement", value, ...this.location(start) };
     }
 
-    // this kung where it begins the current statement kung (expression)
     if (this.match(T.KUNG)) {
-      // this part requires the expression when mismatch throw the current line and column
-      // ex. if this is an inner kung, a condition error propagates to the outer body's
       const condition = this.condition();
-      // errors in statements inside this body are caught by this body's block()
       const thenBranch = this.block();
 
-      // store each 'apan kung' in the order appears
+      // Keep the branches in source order.
       const elseIfBranches: { condition: A.Expression; body: A.BlockStatement }[] = [];
 
-      // holds the apan kungs, tapos repeat the successful else-if blocks
       while (this.match(T.APAN)) {
-        // checking here if apan follows kung to complete the apan kung, a different token causes the ParserError
         this.consume(T.KUNG);
-        // require its own parenthesized condition
         const condition = this.condition();
-
-        // the apan kung requires the condtion, body and a block here
         elseIfBranches.push({ condition, body: this.block() });
       }
 
-      // optional ang kundili na pede ang {} pero required ang body with no condition
       const elseBranch = this.match(T.KUNDILI) ? this.block() : null;
-      // return the if node with all branches and the statement's source location
       return { kind: "IfStatement", condition, thenBranch, elseIfBranches, elseBranch, ...this.location(start) };
     }
 
@@ -179,14 +181,17 @@ export class Parser {
       const target = this.assignable(); this.consume(T.ASSIGN); const value = this.expression(); this.consume(T.SEMICOLON);
       return { kind: "AssignmentStatement", target, value, ...this.location(start) };
     }
-    throw new ParserError("Expected a statement.", start);
+    throw new ParserError("Expected a statement.", start, [], "statement");
   }
+  // Read an expression inside parentheses.
   private condition(): A.Expression { this.consume(T.LEFT_PAREN); const expression = this.expression(); this.consume(T.RIGHT_PAREN); return expression; }
+  // Read a comma-separated list through its closing token.
   private arguments(end: T): A.Expression[] {
     const args: A.Expression[] = [];
     if (!this.check(end)) do { args.push(this.expression()); } while (this.match(T.COMMA));
     this.consume(end); return args;
   }
+  // Read an identifier with an optional index or field.
   private assignable(): A.Assignable {
     const start = this.consume(T.IDENTIFIER, "Expected an assignable identifier.");
     const identifier: A.Assignable = { kind: "Identifier", name: start.lexeme, ...this.location(start) };
@@ -201,11 +206,13 @@ export class Parser {
     }
     return identifier;
   }
+  // Read a function call and its arguments.
   private call(): A.CallExpression {
     const start = this.consume(T.IDENTIFIER); this.consume(T.LEFT_PAREN);
     const args = this.arguments(T.RIGHT_PAREN);
     return { kind: "FunctionCallExpression", name: start.lexeme, arguments: args, ...this.location(start) };
   }
+  // Read a binary expression using operator precedence.
   private expression(level = 0): A.Expression {
     const operators = precedence[level];
     if (!operators) return this.unary();
@@ -217,11 +224,13 @@ export class Parser {
     }
     return left;
   }
+  // Read a prefix operator or pass through to a primary expression.
   private unary(): A.Expression {
     const start = this.peek();
     if (this.match(T.MINUS, T.NOT)) return { kind: "UnaryExpression", operator: start.lexeme, operand: this.unary(), ...this.location(start) };
     return this.primary();
   }
+  // Read the smallest expression allowed by the grammar.
   private primary(): A.Expression {
     const start = this.peek();
     if (literals.has(start.type) && start.literal !== undefined) {
@@ -236,9 +245,11 @@ export class Parser {
       const expression = this.condition(); return { kind: "CastExpression", type, expression, ...this.location(start) };
     }
     if (this.check(T.LEFT_PAREN)) return this.condition();
-    throw new ParserError("Expected an expression.", start);
+    throw new ParserError("Expected an expression.", start, [], "expression");
   }
+  // Save syntax errors and let other failures reach the caller.
   private record(error: unknown): void { if (!(error instanceof ParserError)) throw error; this.errors.push(error); }
+  // Resume parsing at a safe token after a syntax error.
   private synchronize(before: number, topLevel: boolean): void {
     // Count braces encountered during recovery only, not all enclosing blocks.
     // Ignore statement starters and semicolons inside a nested block being skipped.
@@ -256,22 +267,31 @@ export class Parser {
       if (token.type === T.RIGHT_BRACE && depth > 0) depth--;
     }
   }
+  // Read a token ahead without moving the cursor.
   private peek(offset = 0): Token { return this.tokens[Math.min(this.current + offset, this.tokens.length - 1)]!; }
+  // Read the last consumed token.
   private previous(): Token { return this.tokens[Math.max(0, this.current - 1)]!; }
+  // Check whether the cursor reached the last token.
   private isAtEnd(): boolean { return this.check(T.EOF); }
+  // Check the current token type without consuming it.
   private check(type: T): boolean { return this.peek().type === type; }
+  // Consume the current token unless it ends the file.
   private advance(): Token { const token = this.peek(); if (!this.isAtEnd()) this.current++; return token; }
+  // Consume the next token if it matches any allowed type.
   private match(...types: readonly T[]): boolean { if (!types.includes(this.peek().type)) return false; this.advance(); return true; }
+  // Require a token and report its position on mismatch.
   private consume(type: T, message = `Expected ${type}.`): Token {
     // A mismatch throws without advancing. ParserError uses the current token's
     // line/column: a missing ')' before '{' is therefore reported at the '{'.
     if (!this.check(type)) throw new ParserError(message, this.peek(), [type]);
     return this.advance();
   }
+  // Build a node's source range from the tokens it consumed.
   private location(start: Token): A.AstNode {
     const position = { line: start.line, column: start.column };
     const end = this.previous();
     return { position, span: { start: position, end: { line: end.line, column: end.column } } };
   }
 }
+// Parse a complete token stream.
 export function parse(tokens: readonly Token[]): ParserResult { return new Parser(tokens).parse(); }

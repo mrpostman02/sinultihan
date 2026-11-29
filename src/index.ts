@@ -3,7 +3,7 @@ import { pathToFileURL } from "node:url";
 import { formatErrorList, formatTokenTable } from "./cli/format.js";
 import { scan } from "./lexer/Lexer.js";
 
-export { Lexer, scan, type LexerResult } from "./lexer/Lexer.js";
+export { Lexer, scan, type LexerResult, type LexicalSpan } from "./lexer/Lexer.js";
 export {
   formatLexerError,
   LexerErrorKind,
@@ -28,3 +28,7 @@ if (isMain) {
 export { Parser, parse, type ParserResult } from "./parser/Parser.js";
 export { ParserError } from "./parser/ParserError.js";
 export type * from "./parser/AST.js";
+export { compileSource, type CompileDiagnostic, type CompileResult } from "./compile.js";
+export { Debugger, type Watch } from "./debug/Debugger.js";
+export { Interpreter, type ExecutionPoint, type RuntimeIO } from "./runtime/Interpreter.js";
+export type { RuntimeDiagnostic, RuntimeErrorCode } from "./runtime/RuntimeError.js";

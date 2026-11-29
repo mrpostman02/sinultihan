@@ -1,11 +1,12 @@
 import type { Statement, Expression, Position, Program } from "../parser/AST.js";
-import { Scope } from "./Scope.js";
+import { Scope, type SymbolInfo } from "./Scope.js";
 import { TokenType as T } from "../lexer/TokenType.js";
 
 // Store the error code, explanation, and source location for reporting.
 export interface SemanticDiagnostic {
     code: string;
     message: string;
+    binisayaMessage: string;
     position: Position;
 }
 
@@ -23,50 +24,70 @@ export class SemanticAnalyzer{
 
     // Register global declarations first, then inspect the statements inside sugod().
     analyze(): void {
+        const typeNames = new Set<string>();
         for (const declaration of this.program.globals) {
-            if  ( 
-                 // Only declaration nodes handled here can be registered as global symbols.
-                 declaration.kind === "Declaration" || 
-                 declaration.kind === "ConstantDeclaration"
-            )   {   // Store the declared type and mutability for later semantic checks.
-                    const registered = this.globalScope.declare({
-                        name: declaration.name,
-                        type: declaration.type,
-                        mutable: declaration.kind ==="Declaration",
-                        declaredAt: declaration.position
-                    });
-                    // A failed registration means this name already exists in the same scope.
-                    if (!registered){
-                        this.diagnostics.push({
-                            code:"DUPLICATE_DECLARATION",
-                            message: `Identifier '${declaration.name}' is already declared in this scope.`,
-                            position: declaration.position
-                        });
-                    }
-                }
+            if (declaration.kind === "Declaration" || declaration.kind === "ConstantDeclaration") {
+                this.declare(this.globalScope, {
+                    name: declaration.name,
+                    type: declaration.type,
+                    mutable: declaration.kind === "Declaration",
+                    declaredAt: declaration.position
+                });
+            } else if (declaration.kind === "FunctionDeclaration") {
+                this.declare(this.globalScope, {
+                    kind: "function",
+                    name: declaration.name,
+                    type: declaration.returnType,
+                    mutable: false,
+                    declaredAt: declaration.position,
+                    parameters: declaration.parameters.map(({ name, type, mode, position }) => ({ name, type, mode, declaredAt: position }))
+                });
+                this.checkNames(declaration.parameters);
+            } else {
+                if (typeNames.has(declaration.name)) this.duplicate(declaration.name, declaration.position);
+                typeNames.add(declaration.name);
+                if (declaration.kind === "RecordTypeDeclaration") this.checkNames(declaration.fields);
+            }
         }
         // Check main statements using a scope that can also resolve global declarations.
         this.visitStatements(this.program.main.body, this.mainScope);
     }
+
+    // Add a symbol and report a duplicate in the same scope.
+    private declare(scope: Scope, symbol: SymbolInfo): void {
+        if (!scope.declare(symbol)) this.duplicate(symbol.name, symbol.declaredAt);
+    }
+
+    // Check that names in a parameter list or a record are unique.
+    private checkNames(declarations: readonly { name: string; position: Position }[]): void {
+        const names = new Set<string>();
+        for (const { name, position } of declarations) {
+            if (names.has(name)) this.duplicate(name, position);
+            names.add(name);
+        }
+    }
+
+    // Report a name that is already declared in the same scope.
+    private duplicate(name: string, position: Position): void {
+        this.diagnostics.push({
+            code: "DUPLICATE_DECLARATION",
+            message: `Identifier '${name}' is already declared in this scope.`,
+            binisayaMessage: `Na-declare na ang '${name}' diri sa scope.`,
+            position
+        });
+    }
+
     // Inspect each statement's AST kind to decide which semantic check to perform.
     private visitStatements(statements: Statement[], scope: Scope): void {
         for (const statement of statements) {
 
             if (statement.kind === "Declaration") {
-                const registered = scope.declare({
+                this.declare(scope, {
                     name: statement.name,
                     type: statement.type,
                     mutable: true,
                     declaredAt: statement.position
                 });
-
-                if (!registered) {
-                    this.diagnostics.push({
-                        code: "DUPLICATE_DECLARATION",
-                        message: `Identifier '${statement.name}' is already declared in this scope.`,
-                        position: statement.position
-                    });
-                }
             }
             // Inspect print arguments for direct identifiers that must already be declared.
             if (statement.kind === "PrintStatement") {
@@ -74,9 +95,9 @@ export class SemanticAnalyzer{
                     this.visitExpression(expression, scope)
                 }
             }
-            // Visit statements inside a direct block using the same scope for now.
+            // Visit a nested block using its own scope.
             if (statement.kind === "BlockStatement") {
-                this.visitStatements(statement.statements, scope);
+                this.visitStatements(statement.statements, new Scope(scope));
             }
             // Check direct identifier assignments for missing names, mutability, and supported type errors.
             if (statement.kind === "AssignmentStatement") {
@@ -85,11 +106,21 @@ export class SemanticAnalyzer{
                     this.visitExpression(statement.target, scope);
                     // Retrieve SymbolInfo for the target, or undefined if no declaration was found.
                     const symbol = scope.resolve(statement.target.name);
-                    // The symbol's mutable flag tells us whether reassignment is allowed.
+                    if (symbol?.kind === "function") {
+                        this.diagnostics.push({
+                            code: "TYPE_MISMATCH",
+                            message: `Cannot assign to function '${statement.target.name}'.`,
+                            binisayaMessage: `Dili puwede i-assign og value ang function nga '${statement.target.name}'.`,
+                            position: statement.target.position
+                        });
+                        continue;
+                    }
+                    // The mutable flag tells us whether reassignment is allowed.
                     if (symbol !== undefined && symbol.mutable === false) {
                         this.diagnostics.push({
                             code: "CONSTANT_REASSIGNMENT",
                             message: `Cannot reassign constant '${statement.target.name}'.`,
+                            binisayaMessage: `Dili puwede usbon ang value sa constant nga '${statement.target.name}'.`,
                             position: statement.target.position
                         });
                     }
@@ -106,6 +137,7 @@ export class SemanticAnalyzer{
                             this.diagnostics.push({
                                 code: "TYPE_MISMATCH",
                                 message: `Cannot assign '${assignedType}' to '${symbol.type.name}' variable '${statement.target.name}'.`,
+                                binisayaMessage: `Dili puwede i-assign ang '${assignedType}' sa '${statement.target.name}' kay '${symbol.type.name}' ang type niini.`,
                                 position: statement.value.position
                             });
                         }
@@ -126,6 +158,14 @@ export class SemanticAnalyzer{
                     this.diagnostics.push({
                         code: "UNDECLARED_IDENTIFIER",
                         message: `Identifier '${expression.name}' is not declared.`,
+                        binisayaMessage: `Wala pa na-declare ang '${expression.name}'.`,
+                        position: expression.position
+                    });
+                } else if (symbol.kind === "function") {
+                    this.diagnostics.push({
+                        code: "TYPE_MISMATCH",
+                        message: `Function '${expression.name}' must be called to produce a value.`,
+                        binisayaMessage: `I-call ang function nga '${expression.name}' para makuha ang value.`,
                         position: expression.position
                     });
                 }

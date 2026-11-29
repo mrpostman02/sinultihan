@@ -1,4 +1,4 @@
- import { lookupKeyword } from "./keywords.js";
+import { lookupKeyword } from "./keywords.js";
 import { type LexerError, LexerErrorKind, lexerErrorMessage } from "./LexerError.js";
 import type { LiteralValue, Token } from "./Token.js";
 import { TokenType } from "./TokenType.js";
@@ -6,6 +6,12 @@ import { TokenType } from "./TokenType.js";
 export interface LexerResult {
   tokens: Token[];
   errors: LexerError[];
+}
+
+export interface LexicalSpan {
+  start: number;
+  end: number;
+  type: TokenType | "COMMENT";
 }
 
 const STRING_ESCAPES: Readonly<Record<string, string>> = {
@@ -37,23 +43,27 @@ const SINGLE_CHAR_TOKENS: Readonly<Record<string, TokenType>> = {
   "%": TokenType.MODULO,
 };
 
+// Check for an ASCII digit.
 function isDigit(c: string): boolean {
   return c >= "0" && c <= "9";
 }
 
+// Check for a character that can start an identifier.
 function isAlpha(c: string): boolean {
   return (c >= "a" && c <= "z") || (c >= "A" && c <= "Z") || c === "_";
 }
 
+// Check for a character that can continue an identifier.
 function isAlphaNumeric(c: string): boolean {
   return isAlpha(c) || isDigit(c);
 }
 
+// Check for either newline character.
 function isNewline(c: string): boolean {
   return c === "\n" || c === "\r";
 }
 
-// Where an unterminated char literal stops consuming.
+// Find a safe stopping point after an unfinished character literal.
 function isRecoveryBoundary(c: string): boolean {
   return (
     c === " " || c === "\t" || c === "\n" || c === "\r" ||
@@ -75,11 +85,13 @@ export class Lexer {
   private tokenStartLine = 1;
   private tokenStartColumn = 1;
 
-  constructor(source: string) {
+  // Store the source and skip its byte order mark if present.
+  constructor(source: string, private readonly onSpan?: (span: LexicalSpan) => void) {
     this.source = source;
     if (source.charCodeAt(0) === 0xfeff) this.current = 1; // skip BOM
   }
 
+  // Scan the source once and return the tokens and errors.
   scanTokens(): LexerResult {
     if (!this.scanned) {
       while (!this.isAtEnd()) {
@@ -94,8 +106,7 @@ export class Lexer {
     return { tokens: this.tokens, errors: this.errors };
   }
 
-  // ---- Dispatch ----
-
+  // Choose how to scan the next character or token.
   private scanToken(): void {
     const c = this.advance();
 
@@ -149,8 +160,7 @@ export class Lexer {
     }
   }
 
-  // ---- Identifiers / keywords ----
-
+  // Read an identifier and check whether it is a keyword.
   private scanIdentifier(): void {
     while (isAlphaNumeric(this.peek())) this.advance();
 
@@ -160,8 +170,7 @@ export class Lexer {
     else this.addToken(type);
   }
 
-  // ---- Numbers ----
-
+  // Read a number and reject malformed digits or suffixes.
   private scanNumber(): void {
     while (isDigit(this.peek())) this.advance();
     const integerPart = this.currentLexeme();
@@ -201,14 +210,13 @@ export class Lexer {
     this.addToken(isFloat ? TokenType.FLOAT_LITERAL : TokenType.INTEGER_LITERAL, Number(lexeme));
   }
 
-  // ".5" (and ".5abc") is one malformed float, not DOT + number.
+  // Report a decimal point without a leading digit as a malformed number.
   private scanLeadingDotNumber(): void {
     while (isAlphaNumeric(this.peek())) this.advance();
     this.addError(LexerErrorKind.MALFORMED_FLOAT, this.currentLexeme());
   }
 
-  // ---- Strings ----
-
+  // Read a quoted string and decode supported escapes.
   private scanString(): void {
     let value = "";
     let valid = true;
@@ -245,8 +253,7 @@ export class Lexer {
     if (valid) this.addToken(TokenType.STRING_LITERAL, value);
   }
 
-  // ---- Characters ----
-
+  // Read a quoted character and check its length and escape.
   private scanCharacter(): void {
     // Look ahead on this line for the closing quote.
     let i = this.current;
@@ -290,31 +297,33 @@ export class Lexer {
     this.addToken(TokenType.CHAR_LITERAL, value);
   }
 
-  // ---- Comments ----
-
+  // Skip a comment through the end of its line.
   private skipLineComment(): void {
     while (!this.isAtEnd() && this.peek() !== "\n") this.advance();
+    this.emitSpan("COMMENT");
   }
 
-  // Non-nesting.
+  // Skip a block comment through the first closing marker.
   private skipBlockComment(): void {
     while (!this.isAtEnd()) {
       if (this.peek() === "*" && this.peekNext() === "/") {
         this.advance();
         this.advance();
+        this.emitSpan("COMMENT");
         return;
       }
       this.advance();
     }
+    this.emitSpan("COMMENT");
     this.addError(LexerErrorKind.UNTERMINATED_BLOCK_COMMENT, "/*");
   }
 
-  // ---- Cursor helpers ----
-
+  // Check whether the source has been fully scanned.
   private isAtEnd(): boolean {
     return this.current >= this.source.length;
   }
 
+  // Consume a character and update the source coordinates.
   private advance(): string {
     const c = this.source[this.current++] ?? "\0";
     if (c === "\n") {
@@ -326,6 +335,7 @@ export class Lexer {
     return c;
   }
 
+  // Check for the second part of a two-unit Unicode character.
   private isLowSurrogateAt(index: number): boolean {
     const code = this.source.charCodeAt(index);
     if (code < 0xdc00 || code > 0xdfff) return false;
@@ -333,24 +343,29 @@ export class Lexer {
     return prev >= 0xd800 && prev <= 0xdbff;
   }
 
+  // Read the current character without consuming it.
   private peek(): string {
     return this.source[this.current] ?? "\0";
   }
 
+  // Read one character ahead without consuming it.
   private peekNext(): string {
     return this.source[this.current + 1] ?? "\0";
   }
 
+  // Consume the current character if it matches.
   private match(expected: string): boolean {
     if (this.peek() !== expected) return false;
     this.advance();
     return true;
   }
 
+  // Return the source text consumed for the current token.
   private currentLexeme(): string {
     return this.source.slice(this.start, this.current);
   }
 
+  // Record a token and its starting position.
   private addToken(type: TokenType, literal?: LiteralValue): void {
     const token: Token = {
       type,
@@ -360,8 +375,15 @@ export class Lexer {
     };
     if (literal !== undefined) token.literal = literal;
     this.tokens.push(token);
+    this.emitSpan(type);
   }
 
+  // Send the source range to an editor when it requests spans.
+  private emitSpan(type: LexicalSpan["type"]): void {
+    this.onSpan?.({ type, start: this.start, end: this.current });
+  }
+
+  // Record a lexical error at its source position.
   private addError(
     kind: LexerErrorKind,
     lexeme: string,
@@ -372,6 +394,7 @@ export class Lexer {
   }
 }
 
-export function scan(source: string): LexerResult {
-  return new Lexer(source).scanTokens();
+// Scan a source string and report spans when requested.
+export function scan(source: string, onSpan?: (span: LexicalSpan) => void): LexerResult {
+  return new Lexer(source, onSpan).scanTokens();
 }

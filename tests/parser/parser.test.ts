@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { scan } from "../../src/lexer/Lexer.js";
 import { Parser, parse } from "../../src/parser/Parser.js";
+// Scan and parse a source string for the parser tests.
 const source = (text: string) => parse(scan(text).tokens);
 describe("parser initial grammar", () => {
   it("constructs the example AST", () => {

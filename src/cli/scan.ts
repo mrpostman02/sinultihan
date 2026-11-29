@@ -15,6 +15,7 @@ interface Options {
   summary: boolean;
 }
 
+// Read the scan command options or return an error message.
 function parseArgs(argv: string[]): Options | string {
   let file: string | undefined;
   let out: string | undefined;
@@ -36,6 +37,7 @@ function parseArgs(argv: string[]): Options | string {
   return out === undefined ? { file, summary } : { file, out, summary };
 }
 
+// Scan the file and print or save the report.
 function main(): number {
   const options = parseArgs(process.argv.slice(2));
   if (typeof options === "string") {

@@ -1,96 +1,87 @@
-﻿# Sinultihan
+# Sinultihan
 
-Lexer and parser for the Sinultihan language, written in TypeScript.
-Sinultihan - A Cebuano-Oriented, Statically Typed Imperative Programming Language.
+Sinultihan is a Cebuano-oriented, statically typed programming language. The TypeScript implementation includes a command-line interpreter and a local browser IDE for editing, running, and debugging `.sin` files.
 
-```text
-source -> Lexer -> Token[] -> Parser -> Program AST + ParserError[]
-```
-
-## Setup
-
-```bash
-npm install
-npm run gen:large   # creates samples/large.sin (not committed)
-```
-
-## Commands
-
-| Command | What it does |
-|---|---|
-| `npm run dev` | Scan a built-in example (`tibuok edad = 18; ipakita(edad);`) |
-| `npm run scan -- <file.sin>` | Scan a file and print tokens, errors, and stats |
-| `npm run scan -- <file.sin> --out output/report.txt` | Also save the full report to a file |
-| `npm run scan -- <file.sin> --summary` | Hide the token table in the console (for large files) |
-| `npm run gen:large -- [blocks] [outFile]` | Regenerate `samples/large.sin` (default 1000 blocks = 6000 statements) |
-| `npm run parse -- <file.sin> [--ast] [--out report.txt]` | Parse a file; optionally display the AST or save a report |
-| `npm test` | Run the unit tests |
-| `npm run typecheck` | Type-check with `tsc` |
-
-## Demo
-
-```bash
-npm run scan -- samples/01-basic.sin
-npm run scan -- samples/02-control-flow.sin
-npm run scan -- samples/03-literals-comments.sin
-npm run scan -- samples/04-arrays-records.sin
-npm run scan -- samples/05-errors.sin --out output/05-errors.scan.txt
-npm run scan -- samples/large.sin --summary
-```
-
-## Layout
+For language syntax and IDE controls, see the [Sinultihan User Manual](USER_MANUAL.md).
 
 ```text
-src/lexer/   TokenType, Token, LexerError, keywords, Lexer
-src/parser/  Parser, ParserError, AST types
-src/cli/     scan.ts, parse.ts, format.ts (CLI and reports)
-src/index.ts public API + `npm run dev` demo
-samples/     demo programs (05-errors.sin has intentional errors)
-tests/       vitest suites
+source -> lexer -> parser -> semantic checks -> three-address code (TAC) -> interpreter
 ```
 
-## Usage as a library
+## Run the system
 
-```ts
-import { scan, TokenType } from "./src/index.js";
+Use Node.js 22.12 or later on the 22.x LTS line, or a newer LTS release.
 
-const { tokens, errors } = scan("tibuok edad = 18;");
+1. Open a terminal in the Sinultihan project folder, where `package.json` is located.
+2. Install the project dependencies.
+
+   ```sh
+   npm install
+   ```
+
+3. Start the browser IDE. Leave this terminal open while using the IDE.
+
+   ```sh
+   npm run ide
+   ```
+
+4. Open [127.0.0.1:5173](http://127.0.0.1:5173/) in your browser.
+5. Use **Ablihi ang file** (**Open file**) to load a `.sin` file. Use **Pili og program** (**Switch program**) to select an open program.
+6. If your program uses `dawat`, enter one value per line in **Input**. Click **I-run** (**Run**) to execute the program and read the results in the **Console**.
+7. To stop the IDE server, press **Ctrl+C** in the terminal where it is running.
+
+## Run a file from the command line
+
+1. Open a terminal in the project folder and install the dependencies if needed.
+2. Run the interpreter with the path to your `.sin` file. Replace `path/to/program.sin` with the actual file path.
+
+   ```sh
+   npm run run -- "path/to/program.sin"
+   ```
+
+3. If the program uses `dawat`, type each input value and press Enter. Program output appears in the terminal.
+
+## What the system does
+
+- **Language support** covers declarations, constants, expressions, conditionals, loops, functions, arrays, type aliases, and records. Function arguments are passed by value unless their parameter uses `tudlo` to refer to mutable storage.
+- **Browser editing** provides syntax highlighting, autocomplete for keywords and declared functions, and code templates. The language menu switches between Bisaya and English. **I-download** saves a copy of the current source.
+- **Debugging** highlights the next executable line and shows watched variables and their scope in **Bantayi**. **Step into** follows a function call into its body. **Step over** executes the call and pauses on the next executable line in the caller.
+- **Error reporting** includes a source line and column. Console errors in the IDE open the reported source location when clicked. The interpreter handles runtime failures such as division by zero, invalid array indexes, invalid input, and failed I/O.
+- **Command-line inspection** exposes the lexer, parser, and semantic checks separately for examining source code before execution.
+
+The parser uses handwritten recursive descent and builds an abstract syntax tree. The semantic analyzer performs a subset of the language's static checks. Storage types, function arguments, and return values also receive runtime checks.
+
+## Other commands
+
+Replace `<file.sin>` with the path to your source file.
+
+| Command | Purpose |
+| --- | --- |
+| `npm run scan -- <file.sin>` | Show tokens, lexical errors, and scan statistics |
+| `npm run scan -- <file.sin> --summary` | Show scan statistics and errors with the token table hidden |
+| `npm run parse -- <file.sin> --ast` | Show syntax diagnostics and the abstract syntax tree |
+| `npm run check -- <file.sin>` | Run the lexer, parser, and semantic checks |
+| `npm run ide:build` | Build the browser IDE in `dist/ide/` |
+
+## Verify the system
+
+Run these commands from the project folder after installing the dependencies.
+
+```sh
+npm test
+npm run typecheck
 ```
 
-Each token has `type`, `lexeme`, `literal` (for literals), `line`, and `column` (1-based).
+## Project layout
 
-## Lexical rules worth knowing
-
-- Keywords are matched case-sensitively on the full word only (`kungValue` is an identifier).
-- `ug`, `o`, `dili` become `AND`, `OR`, `NOT`; `tinuod`/`bakak` carry `true`/`false` as their literal.
-- Integers have no leading zeros (`01` is an error). Floats need digits on both sides of the dot (`.5` and `5.` are errors).
-- A number followed by letters or `_` is one malformed token (`32432bace12awf`, `99.5abc`).
-- Strings use `"`, must close on the same line, and support `\n \t \" \\`.
-- Characters use `'`, hold exactly one character or one of `\n \t \' \\`.
-- `//` line comments and `/* */` block comments (not nested) are skipped.
-- Lone `!` is an unknown symbol; only `!=` is an operator.
-- Errors don't stop scanning. The scanner reports each one and keeps going.
-
-## Parser
-
-Sinultihan uses a **handwritten, top-down predictive recursive descent parser**
-to construct an Abstract Syntax Tree (AST). Grammar rules are methods that call
-one another. Custom helpers such as `peek()` inspect tokens and `consume()`
-require expected tokens. The complete parser uses additional lookahead to
-distinguish user-defined array declarations from array access.
-
-The parser supports expressions with precedence, assignments, input/output,
-conditionals, loops, functions, reference parameters, returns, arrays, aliases,
-and records. It follows the supplied development guide, including `apan kung`
-and `alang tibuok i gikan 1 hangtod 5 { ... }`.
-
-```bash
-npm run parse -- samples/parser/01-minimal.sin
-npm run parse -- samples/parser/08-full-program.sin --ast
-npm run parse -- samples/parser/07-syntax-errors.sin
-```
-
-The CLI rejects lexical errors before parsing. Syntax errors include line/column
-and exit with status 1. Recovery collects multiple syntax errors. Library API:
-`parse(scan(source).tokens)` returns `{ ast, errors }`; check lexer errors first.
-Invalid syntax produces a null AST. Semantic analysis remains a separate phase.
+| Path | Contents |
+| --- | --- |
+| `src/lexer/` | Tokenization and lexical diagnostics |
+| `src/parser/` | Grammar, abstract syntax tree, and parse diagnostics |
+| `src/semantic/` | Scopes and static checks |
+| `src/ir/` | Three-address code and source positions |
+| `src/runtime/` | Interpreter, values, input, output, and runtime diagnostics |
+| `src/debug/` | Watch values and source-level stepping |
+| `src/ide/` | Browser editor and language tools |
+| `src/cli/` | Scan, parse, check, and run commands |
+| `tests/` | Unit and integration tests |

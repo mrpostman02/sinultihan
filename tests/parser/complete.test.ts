@@ -2,11 +2,13 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { scan } from "../../src/lexer/Lexer.js";
 import { Parser, parse } from "../../src/parser/Parser.js";
+// Scan and parse a program for the grammar tests.
 function source(text: string) {
   const lexical = scan(text);
   expect(lexical.errors).toEqual([]);
   return parse(lexical.tokens);
 }
+// Parse an expression inside a print statement.
 function expression(text: string) {
   const result = source(`sugod() { ipakita(${text}); }`);
   expect(result.errors).toEqual([]);

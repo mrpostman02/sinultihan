@@ -3,6 +3,7 @@ import { scan } from "../lexer/Lexer.js";
 import { parse } from "../parser/Parser.js";
 const args = process.argv.slice(2);
 const file = args[0];
+// Parse the requested file and show or save the report.
 function run(): void {
   if (!file || file.startsWith("--")) throw new Error("Usage: npm run parse -- <file.sin> [--ast] [--out <report.txt>]");
   let showAst = false;
@@ -14,6 +15,7 @@ function run(): void {
   }
   const lexical = scan(readFileSync(file, "utf8"));
   const result = lexical.errors.length ? null : parse(lexical.tokens);
+  // Count nodes in the parsed tree.
   const countNodes = (value: unknown): number => {
     if (Array.isArray(value)) return value.reduce((sum: number, item: unknown) => sum + countNodes(item), 0);
     if (value && typeof value === "object") return ("kind" in value ? 1 : 0) + Object.values(value).reduce<number>((sum, item) => sum + countNodes(item), 0);

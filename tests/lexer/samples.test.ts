@@ -4,6 +4,7 @@ import { scan } from "../../src/lexer/Lexer.js";
 import { LexerErrorKind } from "../../src/lexer/LexerError.js";
 import { TokenType } from "../../src/lexer/TokenType.js";
 
+// Load a source sample used by the lexer tests.
 const read = (name: string) => readFileSync(new URL(`../../samples/${name}`, import.meta.url), "utf8");
 
 describe("sample programs", () => {

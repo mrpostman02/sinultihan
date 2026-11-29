@@ -1,0 +1,4 @@
+sugod() {
+    tibuok divisor = 0;
+    ipakita(10 / divisor);
+}

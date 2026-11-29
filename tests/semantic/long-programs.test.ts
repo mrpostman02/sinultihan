@@ -5,6 +5,7 @@ import { scan } from "../../src/lexer/Lexer.js";
 import { parse } from "../../src/parser/Parser.js";
 import { SemanticAnalyzer } from "../../src/semantic/SemanticAnalyzer.js";
 
+// Read a semantic analysis sample.
 function loadSource(filename: string): string {
     const fileUrl = new URL(
         `../../samples/semantic/${filename}`,
@@ -14,6 +15,7 @@ function loadSource(filename: string): string {
     return readFileSync(fileUrl, "utf8");
 }
 
+// Check a sample after confirming it scans and parses cleanly.
 function analyzeSource(source: string): SemanticAnalyzer {
     const lexical = scan(source);
 
@@ -58,6 +60,7 @@ describe("Long Sinultihan programs", () => {
 
         expect(diagnostics).toHaveLength(23);
 
+        // Count errors with the selected code.
         const countCode = (code: string): number => {
             return diagnostics.filter(
                 diagnostic => diagnostic.code === code

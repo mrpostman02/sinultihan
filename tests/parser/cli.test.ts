@@ -3,6 +3,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+// Run the parser command and capture its output.
 const cli = (...args: string[]) => spawnSync(process.execPath, ["--import", "tsx", "src/cli/parse.ts", ...args], { encoding: "utf8" });
 describe("parser CLI", () => {
   it("summarizes a valid program and optionally prints JSON", () => {

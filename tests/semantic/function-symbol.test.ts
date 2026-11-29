@@ -10,6 +10,7 @@ import {
 
 const position = { line: 1, column: 1 };
 
+// Create a primitive type for a symbol test.
 function primitiveType(name: string): TypeNode {
     return {
         kind: "PrimitiveType",
@@ -19,6 +20,7 @@ function primitiveType(name: string): TypeNode {
     };
 }
 
+// Create a function symbol with sample parameters.
 function makeFunction(name: string): FunctionSymbolInfo {
     return {
         kind: "function",
