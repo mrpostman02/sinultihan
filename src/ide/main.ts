@@ -6,6 +6,8 @@ import arrayBoundsSample from "../../samples/final/runtime-errors/array-bounds.s
 import divisionSample from "../../samples/final/runtime-errors/division-by-zero.sin?raw";
 import invalidInputSample from "../../samples/final/runtime-errors/invalid-input.sin?raw";
 import { compileSource, type CompileDiagnostic } from "../compile.js";
+import { formatTacProgram } from "../ir/TacFormatter.js";
+import type { TacProgram } from "../ir/Tac.js";
 import { Debugger } from "../debug/Debugger.js";
 import { Interpreter, type ExecutionPoint } from "../runtime/Interpreter.js";
 import { complete, indentSnippet, inspectSource, sourceOffset, templates, type TemplateName } from "./languageService.js";
@@ -32,6 +34,34 @@ const programDescription = document.querySelector<HTMLParagraphElement>("#progra
 const programResult = document.querySelector<HTMLElement>("#program-result")!;
 const run = document.querySelector<HTMLButtonElement>("#run")!;
 const debug = document.querySelector<HTMLButtonElement>("#debug")!;
+
+const viewIrButton =
+  document.querySelector<HTMLButtonElement>("#view-ir")!;
+
+const irPanel =
+  document.querySelector<HTMLElement>("#ir-panel")!;
+
+const irClose =
+  document.querySelector<HTMLButtonElement>("#ir-close")!;
+
+const irDescription =
+  document.querySelector<HTMLElement>("#ir-description")!;
+
+const irSummary =
+  document.querySelector<HTMLElement>("#ir-summary")!;
+
+const originalIr =
+  document.querySelector<HTMLPreElement>("#original-ir")!;
+
+const optimizedIr =
+  document.querySelector<HTMLPreElement>("#optimized-ir")!;
+
+const originalIrCount =
+  document.querySelector<HTMLElement>("#original-ir-count")!;
+
+const optimizedIrCount =
+  document.querySelector<HTMLElement>("#optimized-ir-count")!;
+
 const debugControls = document.querySelector<HTMLDivElement>("#debug-controls")!;
 const stop = document.querySelector<HTMLButtonElement>("#stop")!;
 const step = document.querySelector<HTMLButtonElement>("#step")!;
@@ -100,6 +130,7 @@ function preferredLanguage(): IdeLanguage {
 function applyLanguage(selection: IdeLanguage): void {
   language = selection;
   locale = ideLocales[language];
+  updateIrLanguage();
   document.documentElement.lang = language;
   languagePicker.value = language;
   for (const node of document.querySelectorAll<HTMLElement>("[data-copy], [data-copy-label], [data-copy-placeholder]")) {
@@ -338,6 +369,118 @@ function resetExecution(): void {
 }
 
 // Compile the editor contents and start a fresh run or debug session.
+
+/**
+ * IR Viewer
+ *
+ * Compares the original and optimized TAC.
+ * Does not affect normal Run or Debug execution.
+ */
+
+function countTacInstructions(program: TacProgram): number {
+  let count =
+    program.startup.instructions.length +
+    program.entry.instructions.length;
+
+  for (const func of program.functions.values()) {
+    count += func.instructions.length;
+  }
+
+  return count;
+}
+
+function updateIrLanguage(): void {
+  const isEnglish = language === "en";
+
+  viewIrButton.textContent = isEnglish
+    ? "View IR"
+    : "Tan-awa ang IR";
+
+  irDescription.textContent = isEnglish
+    ? "Compare TAC before and after optimization."
+    : "Itandi ang TAC sa dili pa ug human sa optimization.";
+
+  irClose.setAttribute(
+    "aria-label",
+    isEnglish ? "Close IR viewer" : "Isira ang IR viewer"
+  );
+}
+
+function closeIrViewer(): void {
+  irPanel.hidden = true;
+  viewIrButton.setAttribute("aria-expanded", "false");
+}
+
+function showIrViewer(): void {
+  closeCompletions();
+
+  // Compile without optimization.
+  const originalResult = compileSource(editor.value, {
+    optimize: false,
+  });
+
+  // Compile with all three optimization passes.
+  const optimizedResult = compileSource(editor.value, {
+    optimize: true,
+  });
+
+  irPanel.hidden = false;
+  viewIrButton.setAttribute("aria-expanded", "true");
+
+  if (
+    originalResult.program === null ||
+    optimizedResult.program === null
+  ) {
+    const diagnostics = originalResult.diagnostics.length > 0
+      ? originalResult.diagnostics
+      : optimizedResult.diagnostics;
+
+    const message = diagnostics
+      .map(diagnostic => {
+        const position = diagnostic.position;
+        const text =
+          language === "ceb"
+            ? diagnostic.binisayaMessage ?? diagnostic.message
+            : diagnostic.message;
+
+        return `Line ${position.line}, column ${position.column}: ${text}`;
+      })
+      .join("\n");
+
+    irSummary.textContent =
+      language === "en"
+        ? "Unable to generate IR. Fix the source errors first."
+        : "Dili mahimo ang IR. Ayuha una ang mga sayop sa code.";
+
+    originalIr.textContent = message;
+    optimizedIr.textContent = message;
+
+    originalIrCount.textContent = "";
+    optimizedIrCount.textContent = "";
+    return;
+  }
+
+  const before = originalResult.program;
+  const after = optimizedResult.program;
+
+  // Format both programs into readable TAC text.
+  originalIr.textContent = formatTacProgram(before);
+  optimizedIr.textContent = formatTacProgram(after);
+
+  const originalCount = countTacInstructions(before);
+  const optimizedCount = countTacInstructions(after);
+
+  const removed = originalCount - optimizedCount;
+
+  originalIrCount.textContent = `${originalCount} instructions`;
+  optimizedIrCount.textContent = `${optimizedCount} instructions`;
+
+  irSummary.textContent =
+    language === "en"
+      ? `Original: ${originalCount} | Optimized: ${optimizedCount} | Removed: ${removed}`
+      : `Original: ${originalCount} | Optimized: ${optimizedCount} | Natangtang: ${removed}`;
+}
+
 function startExecution(trace: boolean): void {
   closeCompletions();
   resetExecution();
@@ -563,6 +706,26 @@ document.querySelector("#watch-form")!.addEventListener("submit", event => {
 
 run.addEventListener("click", () => startExecution(false));
 debug.addEventListener("click", () => startExecution(true));
+
+viewIrButton.addEventListener("click", () => {
+  if (irPanel.hidden) {
+    showIrViewer();
+  } else {
+    closeIrViewer();
+  }
+});
+
+irClose.addEventListener("click", closeIrViewer);
+
+// An IR comparison belongs to the source version
+// that was compiled. Hide it when the source changes.
+editor.addEventListener("input", closeIrViewer);
+
+// Switching programs or importing a file invalidates
+// the previously displayed IR.
+programPicker.addEventListener("change", closeIrViewer);
+openFile.addEventListener("change", closeIrViewer);
+
 stop.addEventListener("click", () => {
   resetExecution();
   setStatus({ kind: "debugStopped" });

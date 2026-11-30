@@ -1,0 +1,6 @@
+
+kanunay tibuok LIMIT = 10;
+
+sugod() {
+    ipakita(LIMIT + 5);
+}

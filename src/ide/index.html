@@ -72,10 +72,15 @@
           </div>
           <div class="editor-footer">
             <span id="editor-help"><kbd>Ctrl</kbd> + <kbd>Space</kbd> <span data-copy="shortcutHelp">para sa suggestions</span></span>
-            <div class="toolbar" role="group" aria-label="Run controls" data-copy-label="runControls">
-              <button id="debug" type="button" data-copy="startDebug">I-debug</button>
-              <button id="run" class="primary" type="button" data-copy="run">I-run</button>
-            </div>
+            
+<div class="toolbar" role="group" aria-label="Run controls" data-copy-label="runControls">
+  <button id="view-ir" type="button" aria-controls="ir-panel" aria-expanded="false">
+    Tan-awa ang IR
+  </button>
+  <button id="debug" type="button" data-copy="startDebug">I-debug</button>
+  <button id="run" class="primary" type="button" data-copy="run">I-run</button>
+</div>
+
           </div>
           <div id="debug-controls" class="debug-controls toolbar" role="group" aria-label="Debug controls" data-copy-label="traceControls" hidden>
             <button id="step" type="button" data-copy="stepInto" disabled>Step into</button>
@@ -86,6 +91,48 @@
         </section>
 
         <section class="panel console-panel" aria-labelledby="console-heading">
+          
+<!-- IR Optimization Viewer -->
+<section
+  id="ir-panel"
+  class="panel ir-panel"
+  aria-labelledby="ir-heading"
+  hidden
+>
+  <div class="panel-header ir-header">
+    <div>
+      <h2 id="ir-heading">IR Optimization Viewer</h2>
+      <p id="ir-description" class="ir-description">
+        Itandi ang TAC sa dili pa ug human sa optimization.
+      </p>
+    </div>
+    <button id="ir-close" type="button" aria-label="Close IR viewer">
+      ×
+    </button>
+  </div>
+
+  <p id="ir-summary" class="ir-summary" role="status"></p>
+
+  <div class="ir-comparison">
+    <section class="ir-column" aria-labelledby="original-ir-heading">
+      <div class="ir-column-header">
+        <h3 id="original-ir-heading">Original IR</h3>
+        <span id="original-ir-count" class="ir-count"></span>
+      </div>
+      <pre id="original-ir" tabindex="0"></pre>
+    </section>
+
+    <section class="ir-column" aria-labelledby="optimized-ir-heading">
+      <div class="ir-column-header">
+        <h3 id="optimized-ir-heading">Optimized IR</h3>
+        <span id="optimized-ir-count" class="ir-count"></span>
+      </div>
+      <pre id="optimized-ir" tabindex="0"></pre>
+    </section>
+  </div>
+</section>
+<!-- End IR Optimization Viewer -->
+
           <div class="panel-header">
             <h2 id="console-heading" data-copy="console">Console</h2>
             <p id="status" class="status" role="status">Ready na</p>
