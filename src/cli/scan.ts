@@ -2,12 +2,12 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { performance } from "node:perf_hooks";
 import { Lexer } from "../lexer/Lexer.js";
-import { formatReport } from "./format.js";
+import { formatFileError, formatReport } from "./format.js";
 
-const USAGE = `Usage: npm run scan -- <file.sin> [--out <report.txt>] [--summary]
+const USAGE = `Paggamit: npm run scan -- <file.sin> [--out <report.txt>] [--summary]
 
-  --out <path>   Also save the full report (tokens, errors, stats) to a file.
-  --summary      Hide the token table in the console (useful for large files).`;
+  --out <path>   I-save ang tibuok report (mga token, sayop, ug estadistika) sa file.
+  --summary      Tagoa ang talaan sa mga token sa console.`;
 
 interface Options {
   file: string;
@@ -27,10 +27,10 @@ function parseArgs(argv: string[]): Options | string {
     if (arg === "--summary") summary = true;
     else if (arg === "--out") {
       out = argv[++i];
-      if (out === undefined) return "Missing path after --out.";
-    } else if (arg.startsWith("--")) return `Unknown option: ${arg}`;
+      if (out === undefined) return "Kulang ang agianan sa file human sa --out.";
+    } else if (arg.startsWith("--")) return `Wala mailhi ang opsyon nga "${arg}".`;
     else if (file === undefined) file = arg;
-    else return `Unexpected argument: ${arg}`;
+    else return `Wala damha ang argumento nga "${arg}".`;
   }
 
   if (file === undefined) return USAGE;
@@ -48,8 +48,8 @@ function main(): number {
   let source: string;
   try {
     source = readFileSync(options.file, "utf8");
-  } catch (err) {
-    console.error(`Cannot read ${options.file}: ${(err as Error).message}`);
+  } catch (error) {
+    console.error(formatFileError("read", options.file, error));
     return 1;
   }
 
@@ -62,8 +62,13 @@ function main(): number {
   console.log(formatReport({ ...report, showTokens: !options.summary }));
 
   if (options.out !== undefined) {
-    mkdirSync(dirname(options.out), { recursive: true });
-    writeFileSync(options.out, formatReport({ ...report, showTokens: true }) + "\n", "utf8");
+    try {
+      mkdirSync(dirname(options.out), { recursive: true });
+      writeFileSync(options.out, formatReport({ ...report, showTokens: true }) + "\n", "utf8");
+    } catch (error) {
+      console.error(formatFileError("write", options.out, error));
+      return 1;
+    }
     console.log(`\nReport saved to: ${options.out}`);
   }
   return 0; // lexical errors are reported, not fatal

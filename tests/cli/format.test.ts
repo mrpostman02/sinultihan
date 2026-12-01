@@ -21,6 +21,10 @@ describe("format", () => {
     expect(formatErrorList([])).toBe("None");
   });
 
+  it("prints lexical errors in Bisaya with their source positions", () => {
+    expect(formatErrorList(scan("  @").errors)).toBe('1. Sayop sa Letra [Linya 1, Kolum 3]: Wala mailhi ang simbolo "@".');
+  });
+
   it("handles very large token lists", () => {
     const source = "x = 1;\n".repeat(100_000);
     const result = scan(source);

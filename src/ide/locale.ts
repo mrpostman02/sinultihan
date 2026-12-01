@@ -4,6 +4,16 @@ import type { CompileDiagnostic } from "../compile.js";
 export type IdeLanguage = "ceb" | "en";
 export type GuideName = "debug" | "division" | "bounds" | "input" | "score" | "lexical" | "syntax" | "semantic" | "arguments" | "efficiency";
 
+const errorLabels = {
+  runtimeFailed: "Nihunong ang programa tungod sa sayop.",
+  sourceFailed: "Naay sayop sa code.",
+  mainExists: "Naa nay sugod() diri sa file.",
+  incompleteMain: "Kompletoha una ang sugod() block.",
+  irFailed: "Dili mahimo ang IR. Ayuha una ang mga sayop sa code.",
+};
+
+const couldNotOpen = (name: string): string => `Dili maablihan ang file nga '${name}'.`;
+
 const english = {
   language: "Interface language",
   openFile: "Open file",
@@ -39,11 +49,8 @@ const english = {
   emptyOutput: "No output yet",
   ready: "Ready",
   finished: "Program finished",
-  runtimeFailed: "Execution failed",
-  sourceFailed: "Check the source errors",
   debugStopped: "Debugging stopped",
-  mainExists: "A sugod() block is already in this file",
-  incompleteMain: "Finish the sugod() block before inserting a statement",
+  ...errorLabels,
   remove: "Remove",
   local: "Local",
   global: "Global",
@@ -88,11 +95,8 @@ const binisaya: Record<Label, string> = {
   emptyOutput: "Wala pay resulta",
   ready: "Ready na",
   finished: "Human na ang program",
-  runtimeFailed: "Nihunong ang program kay naay error",
-  sourceFailed: "Naay sayop sa code",
   debugStopped: "Gi-stop ang debug",
-  mainExists: "Naa nay sugod() diri sa file",
-  incompleteMain: "I-complete una ang sugod() block",
+  ...errorLabels,
   remove: "Tangtanga",
   local: "Local",
   global: "Global",
@@ -169,7 +173,7 @@ export const ideLocales: Record<IdeLanguage, Locale> = {
     // Show where execution is paused.
     paused: (line, location) => `Naka-pause sa line ${line} sa ${location}`,
     // Name the file that the editor could not read.
-    couldNotOpen: name => `Dili maablihan ang ${name}`,
+    couldNotOpen,
     // Name the variable that this control removes.
     removeWatch: name => `Tangtanga ang ${name} sa Bantayi`,
     // Explain what selecting this error does.
@@ -232,7 +236,7 @@ export const ideLocales: Record<IdeLanguage, Locale> = {
     // Show where execution is paused.
     paused: (line, location) => `Paused at line ${line} in ${location}`,
     // Name the file that the editor could not read.
-    couldNotOpen: name => `Could not open ${name}`,
+    couldNotOpen,
     // Name the variable that this control removes.
     removeWatch: name => `Remove ${name} from Watch`,
     // Explain what selecting this error does.
@@ -240,8 +244,8 @@ export const ideLocales: Record<IdeLanguage, Locale> = {
   },
 };
 
-// Keep the source position and error code with either wording.
-export function formatIdeDiagnostic({ code, position, message, binisayaMessage }: CompileDiagnostic, language: IdeLanguage): string {
-  const text = language === "ceb" ? binisayaMessage ?? "Naay sayop sa program." : message;
+// Keep the source position and error code with the Bisaya message.
+export function formatIdeDiagnostic({ code, position, binisayaMessage }: CompileDiagnostic): string {
+  const text = binisayaMessage ?? "Naay sayop sa programa.";
   return `${position.line}:${position.column} [${code}] ${text}`;
 }

@@ -2,6 +2,7 @@ import { readFileSync, readSync, writeSync } from "node:fs";
 import { StringDecoder } from "node:string_decoder";
 import { compileSource, type CompileDiagnostic } from "../compile.js";
 import { Interpreter } from "../runtime/Interpreter.js";
+import { formatFileError } from "./format.js";
 
 // Read one input line when the program asks for it.
 function stdinReader(): () => string | undefined {
@@ -37,22 +38,22 @@ function stdoutLine(line: string): void {
 }
 
 // Print a source diagnostic to standard error.
-function report(file: string, { code, message, position }: CompileDiagnostic): void {
-  console.error(`${file}:${position.line}:${position.column}: [${code}] ${message}`);
+function report(file: string, { code, position, binisayaMessage }: CompileDiagnostic): void {
+  console.error(`${file}:${position.line}:${position.column}: [${code}] ${binisayaMessage ?? "Naay sayop sa programa."}`);
 }
 
 // Read, compile, and execute one source file.
 function main(args: string[]): number {
   const file = args[0];
   if (args.length !== 1 || file === undefined || file.startsWith("--")) {
-    console.error("Usage: npm run run -- <file.sin>");
+    console.error("Paggamit: npm run run -- <file.sin>");
     return 1;
   }
 
   let source: string;
   try { source = readFileSync(file, "utf8"); }
   catch (error) {
-    console.error(`Cannot read ${file}: ${error instanceof Error ? error.message : String(error)}`);
+    console.error(formatFileError("read", file, error));
     return 1;
   }
 

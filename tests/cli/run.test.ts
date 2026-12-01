@@ -21,14 +21,13 @@ describe("run CLI", () => {
   });
 
   it.each([
-    ["division-by-zero", "RUN_DIVISION_BY_ZERO", ""],
-    ["array-bounds", "RUN_ARRAY_BOUNDS", ""],
-    ["invalid-input", "RUN_INVALID_INPUT", "hello\n"],
-  ])("prints a source diagnostic for %s", (sample, code, input) => {
+    ["division-by-zero", "RUN_DIVISION_BY_ZERO", "", 13, "Dili puwede i-divide sa zero."],
+    ["array-bounds", "RUN_ARRAY_BOUNDS", "", 13, "Ang index nga 2 wala sa sakop sa array nga adunay 2 ka elemento."],
+    ["invalid-input", "RUN_INVALID_INPUT", "hello\n", 5, "Sayop ang input. tibuok ang kinahanglan."],
+  ])("prints a Bisaya source diagnostic for %s", (sample, code, input, column, message) => {
     const result = runSample(`runtime-errors/${sample}`, input);
     expect(result.status).toBe(1);
     expect(result.stdout).toBe("");
-    expect(result.stderr.trim().split("\n")).toHaveLength(1);
-    expect(result.stderr).toMatch(new RegExp(`${sample}\\.sin:3:\\d+: \\[${code}\\]`));
+    expect(result.stderr.trim()).toBe(`samples/final/runtime-errors/${sample}.sin:3:${column}: [${code}] ${message}`);
   });
 });

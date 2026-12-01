@@ -1,11 +1,12 @@
 // usage: npm run gen:large -- [statementBlocks] [outFile]
 import { writeFileSync } from "node:fs";
+import { formatFileError } from "../src/cli/format.js";
 
 const blocks = Number(process.argv[2] ?? 1000);
 const outFile = process.argv[3] ?? "samples/large.sin";
 
 if (!Number.isInteger(blocks) || blocks <= 0) {
-  console.error("statementBlocks must be a positive integer.");
+  console.error("Kinahanglang tibuok ug positibo nga numero ang statementBlocks.");
   process.exit(1);
 }
 
@@ -23,5 +24,9 @@ for (let i = 1; i <= blocks; i++) {
 lines.push("}", "");
 
 const text = lines.join("\n");
-writeFileSync(outFile, text, "utf8");
+try { writeFileSync(outFile, text, "utf8"); }
+catch (error) {
+  console.error(formatFileError("write", outFile, error));
+  process.exit(1);
+}
 console.log(`Wrote ${outFile}: ${blocks * 6} statements, ${text.length} characters.`);

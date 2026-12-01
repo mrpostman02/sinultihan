@@ -128,14 +128,18 @@ export class Interpreter {
   // Read a saved expression result.
   private value(frame: Frame, register: number): RuntimeValue {
     const value = frame.values.get(register);
-    if (!value) throw new RuntimeError("RUN_INVALID_STATE", `Missing value for temporary ${register}.`);
+    if (!value) throw new RuntimeError("RUN_INVALID_STATE", `Missing value for temporary ${register}.`, {
+      binisayaMessage: `Walay bili ang temporary register ${register}.`,
+    });
     return value;
   }
 
   // Read a saved storage location.
   private cell(frame: Frame, register: number): Cell {
     const cell = frame.addresses.get(register);
-    if (!cell) throw new RuntimeError("RUN_INVALID_STATE", `Missing address for temporary ${register}.`);
+    if (!cell) throw new RuntimeError("RUN_INVALID_STATE", `Missing address for temporary ${register}.`, {
+      binisayaMessage: `Walay address ang temporary register ${register}.`,
+    });
     return cell;
   }
 
@@ -163,7 +167,7 @@ export class Interpreter {
         const received = formatValue(index);
         const length = value.items.length;
         const binisayaMessage = index.kind === "tibuok"
-          ? `Wala sa range ang index nga ${received}. ${length} ra ka element ang array.`
+          ? `Ang index nga ${received} wala sa sakop sa array nga adunay ${length} ka elemento.`
           : `Kinahanglan og tibuok nga numero ang index. ${received} ang nakuha.`;
         throw new RuntimeError("RUN_ARRAY_BOUNDS", `Index ${received} is invalid for an array of length ${length}.`, { binisayaMessage });
       }
@@ -214,7 +218,9 @@ export class Interpreter {
         binisayaMessage: `Kinahanglan og ${body.parameters.length} ka argument ang function nga '${body.name}'.`,
       });
     }
-    if (this.frames.length >= 512) throw new RuntimeError("RUN_EXECUTION_LIMIT", "Function call limit reached.");
+    if (this.frames.length >= 512) throw new RuntimeError("RUN_EXECUTION_LIMIT", "Function call limit reached.", {
+      binisayaMessage: "Naabot na ang kinutoban sa giladmon sa mga tawag sa function.",
+    });
     const parameters = new Map<string, Cell>();
     for (const [index, parameter] of body.parameters.entries()) {
       const argument = instruction.args[index]!;
@@ -287,7 +293,9 @@ export class Interpreter {
       }
       case "declare": {
         const scope = instruction.global ? this.globals : frame.scopes.at(-1)!;
-        if (scope.has(instruction.name)) throw new RuntimeError("RUN_INVALID_REFERENCE", `Duplicate declaration '${instruction.name}'.`);
+        if (scope.has(instruction.name)) throw new RuntimeError("RUN_INVALID_REFERENCE", `Duplicate declaration '${instruction.name}'.`, {
+          binisayaMessage: `Na-declare na ang '${instruction.name}' diri sa scope.`,
+        });
         const type = resolveType(instruction.type, this.program.types);
         const value = instruction.source === null
           ? defaultValue(type, this.program.types)

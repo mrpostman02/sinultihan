@@ -318,9 +318,9 @@ function writeLine(line: string): void {
   output.append(`${line}\n`);
 }
 
-// Update the error text and navigation hint for the selected language.
+// Show the Bisaya error text with a localized navigation hint.
 function renderDiagnostic(button: HTMLButtonElement, error: CompileDiagnostic): void {
-  button.textContent = `${formatIdeDiagnostic(error, language)}\n`;
+  button.textContent = `${formatIdeDiagnostic(error)}\n`;
   button.title = locale.jumpToError(error.position.line, error.position.column);
 }
 
@@ -484,22 +484,9 @@ function showIrViewer(): void {
       ? originalResult.diagnostics
       : optimizedResult.diagnostics;
 
-    const message = diagnostics
-      .map(diagnostic => {
-        const position = diagnostic.position;
-        const text =
-          language === "ceb"
-            ? diagnostic.binisayaMessage ?? diagnostic.message
-            : diagnostic.message;
+    const message = diagnostics.map(formatIdeDiagnostic).join("\n");
 
-        return `Line ${position.line}, column ${position.column}: ${text}`;
-      })
-      .join("\n");
-
-    irSummary.textContent =
-      language === "en"
-        ? "Unable to generate IR. Fix the source errors first."
-        : "Dili mahimo ang IR. Ayuha una ang mga sayop sa code.";
+    irSummary.textContent = locale.labels.irFailed;
 
     originalIr.textContent = message;
     optimizedIr.textContent = message;

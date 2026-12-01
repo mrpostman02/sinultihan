@@ -96,7 +96,7 @@ Open [127.0.0.1:5173](http://127.0.0.1:5173/) and leave the terminal running. Pr
 | Edit code | The editor highlights syntax as you type. Press **Ctrl+Space** for suggestions for keywords, language constructs, and declared functions. Use **I-insert ang template** (**Insert template**) to add common code patterns. |
 | Run a program | Enter one value per line in **Input** if the program uses `dawat`. Select **I-run** (**Run**) and read the **Console**. |
 | Locate an error | Select a diagnostic in the **Console** to jump to its line and column. Built-in samples demonstrate division by zero, out-of-bounds array access, and invalid input. |
-| Change language | Use the header menu to switch between Bisaya and English for the IDE labels and diagnostics. |
+| Change language | Use the header menu to switch the IDE labels between Bisaya and English. Error messages are in Bisaya. |
 
 ### Debug a program
 
@@ -124,12 +124,12 @@ import { compileSource, Interpreter } from "./src/index.ts";
 const source = readFileSync("samples/optimization/01-constant-folding.sin", "utf8");
 const result = compileSource(source, { optimize: true });
 if (result.program === null) {
-    throw new Error(result.diagnostics.map(diagnostic => diagnostic.message).join("\n"));
+    throw new Error(result.diagnostics.map(diagnostic => diagnostic.binisayaMessage ?? "Naay sayop sa programa.").join("\n"));
 }
 
 const interpreter = new Interpreter(result.program, { read: () => undefined, write: console.log });
 const error = interpreter.run();
-if (error !== null) throw new Error(error.message);
+if (error !== null) throw new Error(error.binisayaMessage);
 ```
 
 Run `node --import tsx ./run-optimized.mts`. The optimized program prints `11`.

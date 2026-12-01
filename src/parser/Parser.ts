@@ -1,7 +1,7 @@
 import type { Token } from "../lexer/Token.js";
 import { TokenType as T } from "../lexer/TokenType.js";
 import type * as A from "./AST.js";
-import { ParserError } from "./ParserError.js";
+import { ParserError, type ParserExpectation } from "./ParserError.js";
 export interface ParserResult { ast: A.Program | null; errors: ParserError[] }
 const primitives = new Set([T.TIBUOK, T.TIPIK, T.TEKSTO, T.LETRA, T.BULEYANO]);
 const literals = new Set([T.INTEGER_LITERAL, T.FLOAT_LITERAL, T.STRING_LITERAL, T.CHAR_LITERAL, T.TINUOD, T.BAKAK]);
@@ -39,7 +39,7 @@ export class Parser {
     const mainStart = this.consume(T.SUGOD);
     this.consume(T.LEFT_PAREN); this.consume(T.RIGHT_PAREN);
     const block = this.block();
-    this.consume(T.EOF, "Expected end of file after main function.");
+    this.consume(T.EOF, "Expected end of file after main function.", "afterMain");
     return { kind: "Program", globals: declarations, main: { kind: "MainFunction", body: block.statements, ...this.location(mainStart) }, ...this.location(start) };
   }
   // Choose the grammar rule for a top-level declaration.
@@ -55,7 +55,7 @@ export class Parser {
     let result: A.TypeNode;
     if (allowVoid && this.match(T.WALAY)) return { kind: "VoidType", ...this.location(start) };
     if (primitives.has(start.type)) { this.advance(); result = { kind: "PrimitiveType", name: start.lexeme, ...this.location(start) }; }
-    else { this.consume(T.IDENTIFIER, "Expected a type."); result = { kind: "UserDefinedType", name: start.lexeme, ...this.location(start) }; }
+    else { this.consume(T.IDENTIFIER, "Expected a type.", "type"); result = { kind: "UserDefinedType", name: start.lexeme, ...this.location(start) }; }
     if (this.match(T.LEFT_BRACKET)) {
       this.consume(T.RIGHT_BRACKET);
       result = { kind: "ArrayType", elementType: result, ...this.location(start) };
@@ -68,9 +68,9 @@ export class Parser {
   }
   // Read a variable declaration and its optional initial value.
   private declaration(): A.Declaration {
-    const start = this.peek(); const type = this.type(); const name = this.consume(T.IDENTIFIER, "Expected variable name after type.").lexeme;
+    const start = this.peek(); const type = this.type(); const name = this.consume(T.IDENTIFIER, "Expected variable name after type.", "variableName").lexeme;
     const initializer = this.match(T.ASSIGN) ? this.expression() : null;
-    this.consume(T.SEMICOLON, "Expected ';' after declaration.");
+    this.consume(T.SEMICOLON, "Expected ';' after declaration.", "declarationEnd");
     return { kind: "Declaration", name, type, dataType: this.typeName(type), initializer, ...this.location(start) };
   }
   // Read a constant declaration and its required value.
@@ -193,7 +193,7 @@ export class Parser {
   }
   // Read an identifier with an optional index or field.
   private assignable(): A.Assignable {
-    const start = this.consume(T.IDENTIFIER, "Expected an assignable identifier.");
+    const start = this.consume(T.IDENTIFIER, "Expected an assignable identifier.", "assignableName");
     const identifier: A.Assignable = { kind: "Identifier", name: start.lexeme, ...this.location(start) };
     // The guide's assignable rule allows one index or one field suffix.
     if (this.match(T.LEFT_BRACKET)) {
@@ -280,10 +280,10 @@ export class Parser {
   // Consume the next token if it matches any allowed type.
   private match(...types: readonly T[]): boolean { if (!types.includes(this.peek().type)) return false; this.advance(); return true; }
   // Require a token and report its position on mismatch.
-  private consume(type: T, message = `Expected ${type}.`): Token {
+  private consume(type: T, message = `Expected ${type}.`, expectation?: ParserExpectation): Token {
     // A mismatch throws without advancing. ParserError uses the current token's
     // line/column: a missing ')' before '{' is therefore reported at the '{'.
-    if (!this.check(type)) throw new ParserError(message, this.peek(), [type]);
+    if (!this.check(type)) throw new ParserError(message, this.peek(), [type], expectation);
     return this.advance();
   }
   // Build a node's source range from the tokens it consumed.

@@ -53,7 +53,7 @@ Each `dawat` call consumes one input line and converts it to the variable's decl
 - **I-insert ang template** (**Insert template**) adds a main block, function, conditional, loop, or record declaration. Function and record declarations go before `sugod()`. Statement templates go inside executable blocks.
 - **Mga sample sa demo** (**Demo samples**) in the same picker opens a complete example as a separate program. Select **I-run** (**Run**) with the preset input or change it to try another case.
 
-The editor colors tokens as you type. The header language menu switches the interface and diagnostics between Bisaya and English.
+The editor colors tokens as you type. The header language menu switches the interface labels between Bisaya and English. Diagnostics are in Bisaya.
 
 ## Watch and trace a program
 
@@ -146,7 +146,7 @@ Integer division truncates toward zero. Arithmetic with a `tipik` operand produc
 
 ## Read and fix errors
 
-The IDE reports errors in the **Console**. Click a diagnostic, or Tab to it and press Enter, to jump to the reported line and column. The command-line interpreter prints diagnostics with the file name, line, column, and error code.
+The IDE reports errors in the **Console**. Click a diagnostic, or Tab to it and press Enter, to jump to the reported line and column. The command-line interpreter prints Bisaya diagnostics with the file name, line, column, and error code.
 
 | Category | What to check |
 | --- | --- |

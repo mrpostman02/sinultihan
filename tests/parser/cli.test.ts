@@ -20,7 +20,7 @@ describe("parser CLI", () => {
     const result = cli("samples/parser/07-syntax-errors.sin");
     expect(result.status).toBe(1);
     expect(result.stdout).toContain("Syntax errors: 3");
-    expect(result.stdout).toContain("Found:");
+    expect(result.stdout).toContain('Kinahanglan og ";" human sa deklarasyon, pero "ipakita" ang naa.');
   });
   it("saves reports and stops on lexical errors", () => {
     const directory = mkdtempSync(join(tmpdir(), "sinultihan-parser-"));
@@ -34,6 +34,7 @@ describe("parser CLI", () => {
       const bad = cli(badSource);
       expect(bad.status).toBe(1);
       expect(bad.stdout).toContain("Lexical errors: 1");
+      expect(bad.stdout).toContain('Wala mailhi ang simbolo "@".');
       expect(bad.stdout).toContain("Syntax errors: not run");
     } finally { rmSync(directory, { recursive: true }); }
   });

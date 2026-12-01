@@ -105,7 +105,7 @@ describe("error formatting", () => {
   it("uses the Sayop sa Letra format", () => {
     const [error] = scan("tibuok x = .5;").errors;
     expect(formatLexerError(error!)).toBe(
-      "Sayop sa Letra [Linya 1, Kolum 12]: Malformed floating-point literal (digits are required on both sides of '.') \".5\".",
+      'Sayop sa Letra [Linya 1, Kolum 12]: Kinahanglan og digit sa duha ka bahin sa decimal point ".5".',
     );
   });
 });

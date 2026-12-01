@@ -35,9 +35,9 @@ const MESSAGES: Record<LexerErrorKind, string> = {
 };
 
 const BINISAYA_MESSAGES: Record<LexerErrorKind, string> = {
-  [LexerErrorKind.UNKNOWN_SYMBOL]: "Wala mailhi ang symbol",
-  [LexerErrorKind.MALFORMED_INTEGER]: "Dili puwede magsugod og zero ang numero",
-  [LexerErrorKind.MALFORMED_FLOAT]: "Kinahanglan og digit sa duha ka side sa decimal point",
+  [LexerErrorKind.UNKNOWN_SYMBOL]: "Wala mailhi ang simbolo",
+  [LexerErrorKind.MALFORMED_INTEGER]: "Dili puwedeng magsugod sa sero ang numero",
+  [LexerErrorKind.MALFORMED_FLOAT]: "Kinahanglan og digit sa duha ka bahin sa decimal point",
   [LexerErrorKind.MALFORMED_NUMERIC]: "Dili puwede idikit ang letra o '_' sa likod sa numero",
   [LexerErrorKind.UNTERMINATED_STRING]: "Kulang og closing quote ang text",
   [LexerErrorKind.INVALID_STRING_ESCAPE]: "Sayop ang escape sequence sa text",
@@ -54,5 +54,5 @@ export function lexerErrorMessage(kind: LexerErrorKind, lexeme?: string, languag
 
 // Format a lexical error with its source location.
 export function formatLexerError(error: LexerError): string {
-  return `Sayop sa Letra [Linya ${error.line}, Kolum ${error.column}]: ${error.message}`;
+  return `Sayop sa Letra [Linya ${error.line}, Kolum ${error.column}]: ${lexerErrorMessage(error.kind, error.lexeme, "ceb")}`;
 }

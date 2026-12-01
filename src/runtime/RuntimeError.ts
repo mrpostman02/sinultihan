@@ -22,7 +22,7 @@ export interface RuntimeDiagnostic {
 
 const BINISAYA_MESSAGES: Record<RuntimeErrorCode, string> = {
   RUN_DIVISION_BY_ZERO: "Dili puwede i-divide sa zero.",
-  RUN_ARRAY_BOUNDS: "Wala sa range ang array index.",
+  RUN_ARRAY_BOUNDS: "Wala sa sakop sa array ang index.",
   RUN_INVALID_INPUT: "Sayop ang input.",
   RUN_INPUT_ERROR: "Dili mabasa sa dawat ang input.",
   RUN_OUTPUT_ERROR: "Dili mapakita sa ipakita ang resulta.",

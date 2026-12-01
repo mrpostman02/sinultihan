@@ -41,7 +41,9 @@ export function resolveType(type: TypeNode, types: ReadonlyMap<string, TypeDefin
 export function recordFields(name: string, types: ReadonlyMap<string, TypeDefinition>) {
   const definition = types.get(name);
   if (definition === undefined || !("fields" in definition)) {
-    throw new RuntimeError("RUN_INVALID_STATE", `Missing record definition for '${name}'.`);
+    throw new RuntimeError("RUN_INVALID_STATE", `Missing record definition for '${name}'.`, {
+      binisayaMessage: `Wala makit-i ang deklarasyon sa record nga '${name}'.`,
+    });
   }
   return definition.fields;
 }
@@ -168,7 +170,9 @@ export function binary(operator: string, left: RuntimeValue, right: RuntimeValue
   const a = left.value;
   const b = right.value;
   if ((operator === "/" || operator === "%") && b === 0) {
-    throw new RuntimeError("RUN_DIVISION_BY_ZERO", operator === "/" ? "Division by zero." : "Remainder by zero.");
+    throw new RuntimeError("RUN_DIVISION_BY_ZERO", operator === "/" ? "Division by zero." : "Remainder by zero.", {
+      binisayaMessage: operator === "/" ? "Dili puwede i-divide sa zero." : "Dili puwedeng kuhaon ang nahibilin sa pagbahin sa sero.",
+    });
   }
   switch (operator) {
     case "+": return numberValue(kind, a + b);
@@ -180,7 +184,9 @@ export function binary(operator: string, left: RuntimeValue, right: RuntimeValue
     case "<=": return { kind: "buleyano", value: a <= b };
     case ">": return { kind: "buleyano", value: a > b };
     case ">=": return { kind: "buleyano", value: a >= b };
-    default: throw new RuntimeError("RUN_INVALID_STATE", `Unknown operator '${operator}'.`);
+    default: throw new RuntimeError("RUN_INVALID_STATE", `Unknown operator '${operator}'.`, {
+      binisayaMessage: `Wala mailhi ang operator nga '${operator}'.`,
+    });
   }
 }
 

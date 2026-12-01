@@ -1,8 +1,11 @@
 
 import { readFileSync } from "node:fs";
 import { scan } from "../lexer/Lexer.js";
+import { lexerErrorMessage } from "../lexer/LexerError.js";
 import { parse } from "../parser/Parser.js";
+import { parserErrorBinisaya } from "../parser/ParserError.js";
 import { SemanticAnalyzer } from "../semantic/SemanticAnalyzer.js";
+import { formatFileError } from "./format.js";
 
 const args = process.argv.slice(2);
 
@@ -15,7 +18,7 @@ function run(): void {
         file.startsWith("--") ||
         args.length !== 1
     ) {
-        console.error("Usage: npm run check -- <file.sin>");
+        console.error("Paggamit: npm run check -- <file.sin>");
         process.exitCode = 1;
         return;
     }
@@ -25,11 +28,7 @@ function run(): void {
     try {
         source = readFileSync(file, "utf8");
     } catch (error) {
-        const message = error instanceof Error
-            ? error.message
-            : String(error);
-
-        console.error(`Cannot read ${file}: ${message}`);
+        console.error(formatFileError("read", file, error));
         process.exitCode = 1;
         return;
     }
@@ -41,7 +40,7 @@ function run(): void {
 
     for (const error of lexical.errors) {
         console.log(
-            `${file}:${error.line}:${error.column}: ${error.message}`
+            `${file}:${error.line}:${error.column}: ${lexerErrorMessage(error.kind, error.lexeme, "ceb")}`
         );
     }
 
@@ -56,7 +55,7 @@ function run(): void {
 
     for (const error of parsed.errors) {
         console.log(
-            `${file}:${error.line}:${error.column}: ${error.message} Found: ${error.found}`
+            `${file}:${error.line}:${error.column}: ${parserErrorBinisaya(error)}`
         );
     }
 
@@ -78,7 +77,7 @@ function run(): void {
     for (const diagnostic of analyzer.diagnostics) {
         console.log(
             `${file}:${diagnostic.position.line}:${diagnostic.position.column}: ` +
-            `[${diagnostic.code}] ${diagnostic.message}`
+            `[${diagnostic.code}] ${diagnostic.binisayaMessage}`
         );
     }
 

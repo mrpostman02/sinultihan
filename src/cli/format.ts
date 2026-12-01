@@ -2,6 +2,13 @@ import type { LexerResult } from "../lexer/Lexer.js";
 import { formatLexerError, type LexerError } from "../lexer/LexerError.js";
 import type { Token } from "../lexer/Token.js";
 
+// Keep the file and the operating system error code in a Bisaya message.
+export function formatFileError(action: "read" | "write", file: string, error: unknown): string {
+  const verb = action === "read" ? "mabasa" : "masulat";
+  const code = (error as NodeJS.ErrnoException | undefined)?.code;
+  return `Dili ${verb} ang file nga "${file}"${code ? ` (${code})` : ""}.`;
+}
+
 const MAX_CELL = 40;
 
 // Shorten text to fit a token table cell.

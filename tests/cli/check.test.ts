@@ -29,6 +29,7 @@ describe("semantic checker CLI", () => {
         expect(result.stdout).toContain("DUPLICATE_DECLARATION");
         expect(result.stdout).toContain("UNDECLARED_IDENTIFIER");
         expect(result.stdout).toContain("CONSTANT_REASSIGNMENT");
+        expect(result.stdout).toContain("Dili puwede usbon ang value sa constant");
         expect(result.stdout).toContain("TYPE_MISMATCH");
         expect(result.stdout).toContain("Semantic check: FAILED");
     });
