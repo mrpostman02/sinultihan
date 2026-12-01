@@ -1,87 +1,157 @@
 # Sinultihan
 
-Sinultihan is a Cebuano-oriented, statically typed programming language. The TypeScript implementation includes a command-line interpreter and a local browser IDE for editing, running, and debugging `.sin` files.
+Sinultihan is a statically typed programming language with Cebuano keywords such as `sugod` for the program entry point, `dawat` for input, and `ipakita` for output. Its TypeScript implementation includes a command-line interpreter and a browser IDE where you can edit, run, debug, and inspect `.sin` programs.
 
-For language syntax and IDE controls, see the [Sinultihan User Manual](USER_MANUAL.md).
+- [User manual](USER_MANUAL.md) for language syntax and IDE controls
 
-```text
-source -> lexer -> parser -> semantic checks -> three-address code (TAC) -> interpreter
+## Get started
+
+Use Node.js 22.12 or later on the 22.x line, or Node.js 24.x. Open a terminal in the project folder that contains `package.json`.
+
+```sh
+npm install
+npm run run -- samples/final/debug.sin
 ```
 
-## Run the system
+The sample prints `12`. To run your own file, create a UTF-8 file named `hello.sin` in the project folder.
 
-Use Node.js 22.12 or later on the 22.x LTS line, or a newer LTS release.
+```sinultihan
+sugod() {
+    teksto ngalan;
+    ipakita("Unsa imong ngalan?");
+    dawat(ngalan);
+    ipakita("Maayong adlaw,", ngalan);
+}
+```
 
-1. Open a terminal in the Sinultihan project folder, where `package.json` is located.
-2. Install the project dependencies.
+```sh
+npm run run -- hello.sin
+```
 
-   ```sh
-   npm install
-   ```
+When prompted, type `Ana` and press Enter. The program prints `Maayong adlaw, Ana`. Each `dawat` call reads one input line. Quote the file path if it contains spaces.
 
-3. Start the browser IDE. Leave this terminal open while using the IDE.
+## Language features
 
-   ```sh
-   npm run ide
-   ```
+- **Types and declarations.** Whole numbers (`tibuok`), decimals (`tipik`), text (`teksto`), characters (`letra`), and Booleans (`buleyano`) with values `tinuod` and `bakak`. Programs support global and local variables, global constants (`kanunay`), and block scope.
+- **Expressions and control flow.** Arithmetic, comparisons, parentheses, and logical operators (`ug`, `o`, `dili`). The operators `ug` and `o` short-circuit. Use `kung`, `apan kung`, and `kundili` for branches and `alang`, `samtang`, and `balik ... hangtod` for loops.
+- **Functions and data.** Use `buhat` to declare functions, `ibalik` to return a value, and `walay` for a void return type. Parameters receive values by default. A `tudlo` parameter can update mutable storage in the caller. Use `[]` for zero-based arrays, `matang` for type aliases, and `talaan` for records.
+- **Input and output.** Use `dawat` to read a value into a typed target and `ipakita` to print values.
 
-4. Open [127.0.0.1:5173](http://127.0.0.1:5173/) in your browser.
-5. Use **Ablihi ang file** (**Open file**) to load a `.sin` file. Use **Pili og program** (**Switch program**) to select an open program.
-6. If your program uses `dawat`, enter one value per line in **Input**. Click **I-run** (**Run**) to execute the program and read the results in the **Console**.
-7. To stop the IDE server, press **Ctrl+C** in the terminal where it is running.
+| Try it | Command |
+| --- | --- |
+| Conditionals and loops | `npm run run -- samples/parser/04-control-flow.sin` |
+| Function calls and a `tudlo` parameter | `npm run run -- samples/parser/03-functions.sin` |
+| Arrays, type aliases, and records | `npm run run -- samples/parser/06-arrays-records.sin` |
 
-## Run a file from the command line
+## From source code to execution
 
-1. Open a terminal in the project folder and install the dependencies if needed.
-2. Run the interpreter with the path to your `.sin` file. Replace `path/to/program.sin` with the actual file path.
+```text
+.sin source
+    -> Lexer
+    -> Parser and abstract syntax tree (AST)
+    -> Semantic checks
+    -> Three-address code (TAC)
+    -> Optional TAC optimization
+    -> Interpreter
+```
 
-   ```sh
-   npm run run -- "path/to/program.sin"
-   ```
+| Stage | What it does | How to try it |
+| --- | --- | --- |
+| Lexer | Groups characters into tokens for keywords, identifiers, literals, operators, and delimiters. Reports malformed tokens with line and column positions. | `npm run scan -- samples/final/debug.sin` |
+| Parser | Uses handwritten recursive descent to check grammar, apply operator precedence, and build the AST. | `npm run parse -- samples/final/debug.sin --ast` |
+| Semantic analyzer | Checks rules such as duplicate declarations, selected uses of undeclared names, assignments to constants, and certain type mismatches. | `npm run check -- samples/final/debug.sin` |
+| TAC generator | Lowers the checked AST to instructions for global initialization, `sugod()`, and user-defined functions. | Open a valid sample in the IDE and select **View IR**. |
+| TAC optimizer | Applies constant propagation, constant folding, and dead-code elimination to eligible instructions. | Compare the **Original IR** and **Optimized IR** panes in **View IR**. |
+| Interpreter | Executes TAC, runs functions, manages scopes, handles input and output, and reports runtime errors. | `npm run run -- samples/final/debug.sin` |
 
-3. If the program uses `dawat`, type each input value and press Enter. Program output appears in the terminal.
+The semantic analyzer implements a subset of static checks. The interpreter also validates storage types, function arguments and return values, array indexes, and input during execution.
 
-## What the system does
+### Save reports and try diagnostics
 
-- **Language support** covers declarations, constants, expressions, conditionals, loops, functions, arrays, type aliases, and records. Function arguments are passed by value unless their parameter uses `tudlo` to refer to mutable storage.
-- **Browser editing** provides syntax highlighting, autocomplete for keywords and declared functions, and code templates. The language menu switches between Bisaya and English. **I-download** saves a copy of the current source.
-- **Debugging** highlights the next executable line and shows watched variables and their scope in **Bantayi**. **Step into** follows a function call into its body. **Step over** executes the call and pauses on the next executable line in the caller.
-- **Error reporting** includes a source line and column. Console errors in the IDE open the reported source location when clicked. The interpreter handles runtime failures such as division by zero, invalid array indexes, invalid input, and failed I/O.
-- **Command-line inspection** exposes the lexer, parser, and semantic checks separately for examining source code before execution.
+```sh
+npm run scan -- samples/final/debug.sin --summary --out output/scan.txt
+npm run parse -- samples/final/debug.sin --ast --out output/parse.txt
+```
 
-The parser uses handwritten recursive descent and builds an abstract syntax tree. The semantic analyzer performs a subset of the language's static checks. Storage types, function arguments, and return values also receive runtime checks.
+`--summary` hides the token table in the terminal and still saves the full scan report. Omit `--ast` for a parser summary without the tree.
 
-## Other commands
+| Command | What to look for |
+| --- | --- |
+| `npm run scan -- samples/05-errors.sin --summary` | Lexical errors such as an unterminated string and an unknown symbol |
+| `npm run parse -- samples/parser/07-syntax-errors.sin` | Syntax errors such as a missing semicolon |
+| `npm run check -- samples/semantic/long-invalid.sin` | Semantic errors such as a duplicate declaration |
+| `npm run run -- samples/final/runtime-errors/division-by-zero.sin` | `RUN_DIVISION_BY_ZERO` at the expression that failed |
 
-Replace `<file.sin>` with the path to your source file.
+## Use the browser IDE
+
+```sh
+npm run ide
+```
+
+Open [127.0.0.1:5173](http://127.0.0.1:5173/) and leave the terminal running. Press **Ctrl+C** in the terminal to stop the server.
+
+| Action | How to use it |
+| --- | --- |
+| Open, switch, and save | Use **Ablihi ang file** (**Open file**) to load a `.sin` file, **Pili og program** (**Switch program**) to move between open files and built-in samples, and **I-download** (**Download**) to save a copy of the current source. |
+| Edit code | The editor highlights syntax as you type. Press **Ctrl+Space** for suggestions for keywords, language constructs, and declared functions. Use **I-insert ang template** (**Insert template**) to add common code patterns. |
+| Run a program | Enter one value per line in **Input** if the program uses `dawat`. Select **I-run** (**Run**) and read the **Console**. |
+| Locate an error | Select a diagnostic in the **Console** to jump to its line and column. Built-in samples demonstrate division by zero, out-of-bounds array access, and invalid input. |
+| Change language | Use the header menu to switch between Bisaya and English for the IDE labels and diagnostics. |
+
+### Debug a program
+
+1. Select the built-in `debug.sin` and add `base`, `ihap`, and `kantidad` to **Bantayi** (**Watch**).
+2. Select **I-debug** (**Start debug**). The highlighted line is the next one to execute. Select **Step into** twice to reach the call to `dugang(ihap)` on line 10.
+3. Select **Step into** again to enter `dugang()` and see `kantidad = 2`. To try **Step over**, restart and return to line 10. Stepping over the call pauses on line 11 with `ihap = 12`.
+4. Select **Padayon** (**Continue**) to finish or **Hunong** (**Stop**) to end the debug session.
+
+### Compare and run optimized TAC
+
+Open a file from `samples/optimization/` in the IDE and select **Tan-awa ang IR** (**View IR**). The viewer displays original and optimized TAC side by side with source line references and instruction counts.
+
+| Sample | What it demonstrates | Original → optimized instructions | Program output |
+| --- | --- | --- | --- |
+| [01-constant-folding.sin](samples/optimization/01-constant-folding.sin) | Evaluates arithmetic with known constant operands | 9 → 5 | `11` |
+| [02-constant-propagation.sin](samples/optimization/02-constant-propagation.sin) | Substitutes a known global constant in eligible code | 11 → 9 | `15` |
+| [03-dead-code-elimination.sin](samples/optimization/03-dead-code-elimination.sin) | Removes unused numeric literal instructions after folding | 9 → 5 | `17` |
+
+The terminal runner and the IDE **Run** and **Start debug** controls use unoptimized TAC. To execute optimized TAC, save the following as `run-optimized.mts` in the project folder.
+
+```ts
+import { readFileSync } from "node:fs";
+import { compileSource, Interpreter } from "./src/index.ts";
+
+const source = readFileSync("samples/optimization/01-constant-folding.sin", "utf8");
+const result = compileSource(source, { optimize: true });
+if (result.program === null) {
+    throw new Error(result.diagnostics.map(diagnostic => diagnostic.message).join("\n"));
+}
+
+const interpreter = new Interpreter(result.program, { read: () => undefined, write: console.log });
+const error = interpreter.run();
+if (error !== null) throw new Error(error.message);
+```
+
+Run `node --import tsx ./run-optimized.mts`. The optimized program prints `11`.
+
+## Development commands
 
 | Command | Purpose |
 | --- | --- |
-| `npm run scan -- <file.sin>` | Show tokens, lexical errors, and scan statistics |
-| `npm run scan -- <file.sin> --summary` | Show scan statistics and errors with the token table hidden |
-| `npm run parse -- <file.sin> --ast` | Show syntax diagnostics and the abstract syntax tree |
-| `npm run check -- <file.sin>` | Run the lexer, parser, and semantic checks |
+| `npm run dev` | Run the built-in lexer demonstration |
+| `npm run gen:large -- 1000 output/large.sin` | Generate a large lexer sample. Scan it with `npm run scan -- output/large.sin --summary`. |
 | `npm run ide:build` | Build the browser IDE in `dist/ide/` |
-
-## Verify the system
-
-Run these commands from the project folder after installing the dependencies.
-
-```sh
-npm test
-npm run typecheck
-```
+| `npm test` | Run the test suite once |
+| `npm run test:watch` | Re-run tests as files change |
+| `npm run typecheck` | Check the TypeScript source |
 
 ## Project layout
 
 | Path | Contents |
 | --- | --- |
-| `src/lexer/` | Tokenization and lexical diagnostics |
-| `src/parser/` | Grammar, abstract syntax tree, and parse diagnostics |
-| `src/semantic/` | Scopes and static checks |
-| `src/ir/` | Three-address code and source positions |
-| `src/runtime/` | Interpreter, values, input, output, and runtime diagnostics |
-| `src/debug/` | Watch values and source-level stepping |
-| `src/ide/` | Browser editor and language tools |
-| `src/cli/` | Scan, parse, check, and run commands |
-| `tests/` | Unit and integration tests |
+| `src/lexer/` and `src/parser/` | Tokenization, grammar, and AST |
+| `src/semantic/` | Symbol tables, scopes, and static checks |
+| `src/compile.ts` and `src/ir/` | Compilation pipeline, TAC generation, optimization, and formatting |
+| `src/runtime/` and `src/debug/` | TAC interpreter, runtime diagnostics, source-level stepping, and watches |
+| `src/cli/` and `src/ide/` | Command-line tools and browser IDE |
+| `samples/` and `tests/` | Example programs and automated tests |

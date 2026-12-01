@@ -1,0 +1,75 @@
+// Enter one name and one whole-number score on separate lines.
+matang Reporte = talaan {
+    teksto ngalan;
+    tibuok total;
+};
+kanunay tibuok BONUS = 1;
+kanunay tibuok PASAR = 15;
+
+buhat walay dugangi(tudlo tibuok puntos) {
+    puntos = puntos + BONUS;
+}
+
+buhat tibuok doble(tibuok puntos) {
+    ibalik puntos * 2;
+}
+
+buhat tibuok timbang(tibuok puntos) {
+    ibalik doble(puntos) + 1;
+}
+
+buhat tibuok factorial(tibuok n) {
+    kung (n <= 1) { ibalik 1; }
+    ibalik n * factorial(n - 1);
+}
+
+sugod() {
+    Reporte resulta;
+    tibuok[] puntos = [0, 18, 16];
+    ipakita("Enter a name and a whole-number score on separate lines.");
+    dawat(resulta.ngalan);
+    dawat(puntos[0]);
+    dugangi(puntos[0]);
+    ipakita("Adjusted first score:", puntos[0]);
+
+    resulta.total = 0;
+    tibuok pasado = 0;
+    alang tibuok i gikan 0 hangtod 2 {
+        resulta.total = resulta.total + puntos[i];
+        kung (puntos[i] >= PASAR) { pasado = pasado + 1; }
+    }
+    ipakita("Total and passing scores:", resulta.total, pasado);
+
+    tibuok una = 0;
+    samtang (una < 3 ug puntos[una] < PASAR) { una = una + 1; }
+    ipakita("First passing score at index:", una);
+
+    tibuok nahabilin = 3;
+    balik { nahabilin = nahabilin - 1; } hangtod (nahabilin == 0);
+    ipakita("Scores remaining after countdown:", nahabilin);
+
+    tibuok unaPuntos = puntos[0];
+    tibuok ikaduha = puntos[1];
+    tibuok simple = unaPuntos + 2;
+    simple = simple * ikaduha;
+    tibuok bahin = 12 / 3;
+    tibuok pormula = timbang(puntos[0]) + (puntos[1] + puntos[2]) * 2;
+    ipakita("Arithmetic:", simple, bahin, pormula);
+
+    buleyano nakapasar = unaPuntos >= PASAR;
+    buleyano andam = (unaPuntos + 2 >= PASAR) ug (pormula > timbang(puntos[2]));
+    buleyano taas = (andam ug dili (pasado < 3)) o (puntos[1] > 18 ug puntos[2] > 18);
+    ipakita("Booleans:", nakapasar, andam, taas);
+    ipakita("Short-circuit:", bakak ug (1 / 0 > 0));
+
+    kung (taas) { ipakita(resulta.ngalan, "passed all three scores"); }
+    apan kung (andam) { ipakita(resulta.ngalan, "is close to passing the first score"); }
+    kundili { ipakita(resulta.ngalan, "needs more practice on the first score"); }
+
+    {
+        tibuok pasado = 1;
+        ipakita("Passing count inside block:", pasado);
+    }
+    ipakita("Passing count outside block:", pasado);
+    ipakita("Factorial of 5:", factorial(5));
+}

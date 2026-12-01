@@ -5,6 +5,12 @@ import debugSample from "../../samples/final/debug.sin?raw";
 import arrayBoundsSample from "../../samples/final/runtime-errors/array-bounds.sin?raw";
 import divisionSample from "../../samples/final/runtime-errors/division-by-zero.sin?raw";
 import invalidInputSample from "../../samples/final/runtime-errors/invalid-input.sin?raw";
+import scoreSample from "../../samples/demo/score-report.sin?raw";
+import lexicalSample from "../../samples/05-errors.sin?raw";
+import syntaxSample from "../../samples/parser/07-syntax-errors.sin?raw";
+import semanticSample from "../../samples/demo/semantic-errors.sin?raw";
+import argumentSample from "../../samples/demo/argument-errors.sin?raw";
+import efficiencySample from "../../samples/optimization/02-constant-propagation.sin?raw";
 import { compileSource, type CompileDiagnostic } from "../compile.js";
 import { formatTacProgram } from "../ir/TacFormatter.js";
 import type { TacProgram } from "../ir/Tac.js";
@@ -80,7 +86,7 @@ type IdeStatus =
   | { kind: "paused"; line: number; functionName: string }
   | { kind: "openFailed"; file: string };
 
-const programs: WorkspaceProgram[] = [
+const demoPrograms = [
   {
     name: "debug.sin",
     source: debugSample,
@@ -105,7 +111,44 @@ const programs: WorkspaceProgram[] = [
     input: "abc",
     guide: { name: "input", expected: "RUN_INVALID_INPUT" },
   },
-];
+  {
+    name: "score-report.sin",
+    source: scoreSample,
+    input: "Ana\n13",
+    guide: { name: "score", expected: "Total and passing scores: 48 2" },
+  },
+  {
+    name: "05-errors.sin",
+    source: lexicalSample,
+    input: "",
+    guide: { name: "lexical", expected: "UNKNOWN_SYMBOL" },
+  },
+  {
+    name: "07-syntax-errors.sin",
+    source: syntaxSample,
+    input: "",
+    guide: { name: "syntax", expected: "PARSE_ERROR" },
+  },
+  {
+    name: "semantic-errors.sin",
+    source: semanticSample,
+    input: "",
+    guide: { name: "semantic", expected: "DUPLICATE_DECLARATION" },
+  },
+  {
+    name: "argument-errors.sin",
+    source: argumentSample,
+    input: "1",
+    guide: { name: "arguments", expected: "RUN_TYPE_MISMATCH" },
+  },
+  {
+    name: "02-constant-propagation.sin",
+    source: efficiencySample,
+    input: "",
+    guide: { name: "efficiency", expected: "15" },
+  },
+] satisfies WorkspaceProgram[];
+const programs: WorkspaceProgram[] = [...demoPrograms];
 
 let currentProgram: WorkspaceProgram | undefined;
 let sourceInfo = inspectSource("");
@@ -141,7 +184,13 @@ function applyLanguage(selection: IdeLanguage): void {
   }
 
   const names = Object.keys(templates) as TemplateName[];
-  template.replaceChildren(new Option(locale.labels.insertTemplate, ""), ...names.map(name => new Option(locale.templates[name], name)));
+  const snippetOptions = document.createElement("optgroup");
+  snippetOptions.label = locale.labels.codeTemplates;
+  snippetOptions.append(...names.map(name => new Option(locale.templates[name], name)));
+  const demoOptions = document.createElement("optgroup");
+  demoOptions.label = locale.labels.demoSamples;
+  demoOptions.append(...demoPrograms.map(program => new Option(locale.guides[program.guide.name].title, program.name)));
+  template.replaceChildren(new Option(locale.labels.insertTemplate, ""), snippetOptions, demoOptions);
   for (const [index, item] of (suggestions?.items ?? []).entries()) {
     const label = menu.children[index]?.querySelector("small");
     if (label) label.textContent = locale.completionKinds[item.kind];
@@ -621,6 +670,7 @@ function switchProgram(program: WorkspaceProgram): void {
     currentProgram.input = input.value;
   }
   currentProgram = program;
+  programPicker.selectedIndex = programs.indexOf(program);
   editor.value = program.source;
   input.value = program.input;
   filename.textContent = program.name;
@@ -642,7 +692,6 @@ async function loadFile(): Promise<void> {
     const program = { name: file.name, source: await file.text(), input: "" };
     programs.push(program);
     programPicker.add(new Option(program.name));
-    programPicker.selectedIndex = programs.length - 1;
     switchProgram(program);
   } catch {
     setStatus({ kind: "openFailed", file: file.name });
@@ -683,9 +732,12 @@ editor.addEventListener("input", () => {
   if (suggestions) showCompletions();
 });
 template.addEventListener("change", () => {
-  const name = template.value as TemplateName;
-  if (name) insertTemplate(name);
+  const selection = template.value;
   template.value = "";
+  if (!selection) return;
+  const demo = demoPrograms.find(program => program.name === selection);
+  if (demo) switchProgram(demo);
+  else insertTemplate(selection as TemplateName);
 });
 document.querySelector("#suggest")!.addEventListener("click", () => {
   editor.focus();

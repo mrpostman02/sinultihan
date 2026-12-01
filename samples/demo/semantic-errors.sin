@@ -1,0 +1,9 @@
+kanunay tibuok LIMIT = 10;
+
+sugod() {
+    tibuok ihap = 2;
+    tibuok ihap = 3;
+    ipakita(walaPa);
+    ihap = "duha";
+    LIMIT = 4;
+}

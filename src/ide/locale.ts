@@ -2,7 +2,7 @@ import type { Completion, TemplateName } from "./languageService.js";
 import type { CompileDiagnostic } from "../compile.js";
 
 export type IdeLanguage = "ceb" | "en";
-export type GuideName = "debug" | "division" | "bounds" | "input";
+export type GuideName = "debug" | "division" | "bounds" | "input" | "score" | "lexical" | "syntax" | "semantic" | "arguments" | "efficiency";
 
 const english = {
   language: "Interface language",
@@ -20,6 +20,8 @@ const english = {
   sourceCode: "Sinultihan source code",
   autocomplete: "Autocomplete",
   insertTemplate: "Insert template",
+  codeTemplates: "Code templates",
+  demoSamples: "Demo samples",
   codeSuggestions: "Code suggestions",
   shortcutHelp: "for suggestions",
   runControls: "Run controls",
@@ -67,6 +69,8 @@ const binisaya: Record<Label, string> = {
   sourceCode: "Code sa Sinultihan",
   autocomplete: "Mga suggestion",
   insertTemplate: "I-insert ang template",
+  codeTemplates: "Mga template sa code",
+  demoSamples: "Mga sample sa demo",
   codeSuggestions: "Mga suggestion sa code",
   shortcutHelp: "para sa suggestions",
   runControls: "Run controls",
@@ -137,6 +141,30 @@ export const ideLocales: Record<IdeLanguage, Locale> = {
         title: "Sayop nga input",
         description: "I-run gamit ang abc. Dayon ilisi og 21 ug i-run balik.",
       },
+      score: {
+        title: "Report sa mga puntos",
+        description: "I-run gamit ang Ana ug 13. Ilisi ang 13 og 14 ug i-run balik para makapasar ang tanang puntos.",
+      },
+      lexical: {
+        title: "Sayop nga mga token",
+        description: "I-run para makita ang sayop nga mga literal ug ang simbolong @. I-click ang mensahe para moadto sa linya.",
+      },
+      syntax: {
+        title: "Mga sayop sa syntax",
+        description: "I-run para makita ang tulo ka sayop sa usa ka parse.",
+      },
+      semantic: {
+        title: "Mga sayop sa semantics",
+        description: "I-run para makita ang upat ka sayop sa declaration ug assignment.",
+      },
+      arguments: {
+        title: "Mga argument sa function",
+        description: "I-run gamit ang 1 para sa sayop nga ihap, 2 para sa sayop nga han-ay, ug 0 para sa sakto nga tawag.",
+      },
+      efficiency: {
+        title: "Optimization sa IR",
+        description: "Pilia ang Tan-awa ang IR para ikumpara ang 11 ka instruction sa 9. I-run para makita ang 15.",
+      },
     },
     // Show where execution is paused.
     paused: (line, location) => `Naka-pause sa line ${line} sa ${location}`,
@@ -175,6 +203,30 @@ export const ideLocales: Record<IdeLanguage, Locale> = {
       input: {
         title: "Invalid input",
         description: "Run with abc in the Input box to see the error. Change the input to 21 to see a successful run.",
+      },
+      score: {
+        title: "Score report",
+        description: "Run with Ana and 13. Change 13 to 14 and run again to see all three scores pass.",
+      },
+      lexical: {
+        title: "Lexical errors",
+        description: "Run to see malformed literals and the unknown symbol @. Select a diagnostic to jump to its line.",
+      },
+      syntax: {
+        title: "Syntax errors",
+        description: "Run to see the parser recover and report three errors in one pass.",
+      },
+      semantic: {
+        title: "Semantic errors",
+        description: "Run to see four declaration and assignment errors before execution.",
+      },
+      arguments: {
+        title: "Function arguments",
+        description: "Run with 1 for the wrong argument count, 2 for the wrong order, or 0 for a valid call.",
+      },
+      efficiency: {
+        title: "IR optimization",
+        description: "Select View IR to compare 11 instructions with 9. Run the sample to see 15.",
       },
     },
     // Show where execution is paused.

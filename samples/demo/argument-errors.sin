@@ -1,0 +1,13 @@
+buhat walay taho(teksto ngalan, tibuok puntos) {
+    ipakita(ngalan, puntos);
+}
+
+sugod() {
+    tibuok mode;
+    ipakita("Enter 0 for a valid call, 1 for wrong count, or 2 for wrong order.");
+    dawat(mode);
+
+    kung (mode == 1) { taho("Ana"); }
+    apan kung (mode == 2) { taho(15, "Ana"); }
+    kundili { taho("Ana", 15); }
+}

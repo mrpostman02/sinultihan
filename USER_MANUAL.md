@@ -51,6 +51,7 @@ Each `dawat` call consumes one input line and converts it to the variable's decl
 - **I-download** (**Download**) saves a copy of the current source. Download your edits before refreshing or closing the page.
 - **Mga suggestion** (**Autocomplete**) shows matching keywords, language constructs, and declared functions. Type a prefix, press **Ctrl+Space**, and use the arrow keys to choose a suggestion. Press Enter or Tab to insert it.
 - **I-insert ang template** (**Insert template**) adds a main block, function, conditional, loop, or record declaration. Function and record declarations go before `sugod()`. Statement templates go inside executable blocks.
+- **Mga sample sa demo** (**Demo samples**) in the same picker opens a complete example as a separate program. Select **I-run** (**Run**) with the preset input or change it to try another case.
 
 The editor colors tokens as you type. The header language menu switches the interface and diagnostics between Bisaya and English.
 
