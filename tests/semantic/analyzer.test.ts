@@ -297,4 +297,129 @@ describe("SemanticAnalyzer", () => {
         expect(analyzer.diagnostics).toEqual([]);
     });
 
+
+    it("reports a type mismatch when assigning an integer to a string", () => {
+        const source = [
+            "sugod() {",
+            '    teksto ngalan = "Ana";',
+            "    ngalan = 42;",
+            "}"
+        ].join("\n");
+
+        const lexical = scan(source);
+        expect(lexical.errors).toEqual([]);
+
+        const parsed = parse(lexical.tokens);
+        expect(parsed.errors).toEqual([]);
+
+        if (parsed.ast === null) {
+            throw new Error("Expected a valid AST.");
+        }
+
+        const analyzer = new SemanticAnalyzer(parsed.ast);
+        analyzer.analyze();
+
+        expect(analyzer.diagnostics).toHaveLength(1);
+        expect(analyzer.diagnostics[0]).toMatchObject({
+            code: "TYPE_MISMATCH",
+            message: expect.stringContaining("ngalan"),
+            position: {
+                line: 3
+            }
+        });
+
+        expect(analyzer.diagnostics[0]?.message).toContain("tibuok");
+        expect(analyzer.diagnostics[0]?.message).toContain("teksto");
+    });
+
+    it("allows integer-to-float widening in declarations and assignments", () => {
+        const source = [
+            "sugod() {",
+            "    tipik presyo = 10;",
+            "    presyo = 20;",
+            "}"
+        ].join("\n");
+
+        const lexical = scan(source);
+        expect(lexical.errors).toEqual([]);
+
+        const parsed = parse(lexical.tokens);
+        expect(parsed.errors).toEqual([]);
+
+        if (parsed.ast === null) {
+            throw new Error("Expected a valid AST.");
+        }
+
+        const analyzer = new SemanticAnalyzer(parsed.ast);
+        analyzer.analyze();
+
+        expect(analyzer.diagnostics).toEqual([]);
+    });
+
+
+    it("rejects a float initializer for an integer variable", () => {
+        const source = [
+            "sugod() {",
+            "    tibuok ihap = 10.5;",
+            "}"
+        ].join("\n");
+
+        const lexical = scan(source);
+        expect(lexical.errors).toEqual([]);
+
+        const parsed = parse(lexical.tokens);
+        expect(parsed.errors).toEqual([]);
+
+        if (parsed.ast === null) {
+            throw new Error("Expected a valid AST.");
+        }
+
+        const analyzer = new SemanticAnalyzer(parsed.ast);
+        analyzer.analyze();
+
+        expect(analyzer.diagnostics).toHaveLength(1);
+        expect(analyzer.diagnostics[0]).toMatchObject({
+            code: "TYPE_MISMATCH",
+            message: expect.stringContaining("ihap"),
+            position: {
+                line: 2
+            }
+        });
+
+        expect(analyzer.diagnostics[0]?.message).toContain("tipik");
+        expect(analyzer.diagnostics[0]?.message).toContain("tibuok");
+    });
+
+    it("rejects an incompatible global constant initializer", () => {
+        const source = [
+            "kanunay buleyano AKTIBO = 42;",
+            "sugod() {}"
+        ].join("\n");
+
+        const lexical = scan(source);
+        expect(lexical.errors).toEqual([]);
+
+        const parsed = parse(lexical.tokens);
+        expect(parsed.errors).toEqual([]);
+
+        if (parsed.ast === null) {
+            throw new Error("Expected a valid AST.");
+        }
+
+        const analyzer = new SemanticAnalyzer(parsed.ast);
+        analyzer.analyze();
+
+        expect(analyzer.diagnostics).toHaveLength(1);
+        expect(analyzer.diagnostics[0]).toMatchObject({
+            code: "TYPE_MISMATCH",
+            message: expect.stringContaining("AKTIBO"),
+            position: {
+                line: 1
+            }
+        });
+
+        expect(analyzer.diagnostics[0]?.message).toContain("tibuok");
+        expect(analyzer.diagnostics[0]?.message).toContain("buleyano");
+    });
+
 })

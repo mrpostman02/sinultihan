@@ -1,4 +1,4 @@
-import type { Statement, Expression, Position, Program } from "../parser/AST.js";
+import type { Statement, Expression, Position, Program, TypeNode } from "../parser/AST.js";
 import { Scope, type SymbolInfo } from "./Scope.js";
 import { TokenType as T } from "../lexer/TokenType.js";
 
@@ -33,6 +33,11 @@ export class SemanticAnalyzer{
                     mutable: declaration.kind === "Declaration",
                     declaredAt: declaration.position
                 });
+
+                // Check a global initializer when its primitive literal type is known.
+                if (declaration.initializer !== null) {
+                    this.checkPrimitiveAssignment(declaration.name, declaration.type, declaration.initializer);
+                }
             } else if (declaration.kind === "FunctionDeclaration") {
                 this.declare(this.globalScope, {
                     kind: "function",
@@ -88,7 +93,14 @@ export class SemanticAnalyzer{
                     mutable: true,
                     declaredAt: statement.position
                 });
+
+                // Check the initializer when its primitive literal type is known.
+                if (statement.initializer !== null) {
+                    this.checkPrimitiveAssignment(statement.name, statement.type, statement.initializer);
+                }
             }
+
+
             // Inspect print arguments for direct identifiers that must already be declared.
             if (statement.kind === "PrintStatement") {
                 for (const expression of statement.arguments) {
@@ -124,24 +136,12 @@ export class SemanticAnalyzer{
                             position: statement.target.position
                         });
                     }
-                    // Compare the declared primitive type with the assigned literal's type.
-                    if (symbol !== undefined && 
-                        symbol.type.kind === "PrimitiveType"
-                    ) {
-                        const assignedType = this.literalPrimitiveType(statement.value);
-                        // Currently reject only a teksto literal assigned to a tibuok variable.
-                        if (
-                            symbol.type.name === "tibuok" &&
-                            assignedType === "teksto"
-                        ) {
-                            this.diagnostics.push({
-                                code: "TYPE_MISMATCH",
-                                message: `Cannot assign '${assignedType}' to '${symbol.type.name}' variable '${statement.target.name}'.`,
-                                binisayaMessage: `Dili puwede i-assign ang '${assignedType}' sa '${statement.target.name}' kay '${symbol.type.name}' ang type niini.`,
-                                position: statement.value.position
-                            });
-                        }
+
+                    // Check a direct literal against the target's declared primitive type.
+                    if (symbol !== undefined) {
+                        this.checkPrimitiveAssignment(statement.target.name, symbol.type, statement.value);
                     }
+
                 }
             }
 
@@ -202,5 +202,24 @@ export class SemanticAnalyzer{
                 return undefined;
         }
     }
+
+
+    // Check known literal types and allow integer-to-float widening.
+    private checkPrimitiveAssignment(name: string, type: TypeNode, value: Expression): void {
+        if (type.kind !== "PrimitiveType") return;
+
+        const assignedType = this.literalPrimitiveType(value);
+        if (assignedType === undefined ||
+            assignedType === type.name ||
+            (type.name === "tipik" && assignedType === "tibuok")) return;
+
+        this.diagnostics.push({
+            code: "TYPE_MISMATCH",
+            message: `Cannot assign '${assignedType}' to '${type.name}' variable '${name}'.`,
+            binisayaMessage: `Dili puwede i-assign ang '${assignedType}' sa '${name}' kay '${type.name}' ang type niini.`,
+            position: value.position
+        });
+    }
+
 
 }
