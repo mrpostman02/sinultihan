@@ -1,0 +1,5 @@
+sugod() {
+    tibuok a = 10;
+    tibuok b = 5;
+    ipakita(a + b);
+}

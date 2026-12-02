@@ -1,0 +1,11 @@
+
+sugod() {
+    kanunay tibuok BASE = 10;
+    kanunay tibuok BONUS = 5;
+    kanunay tibuok MULTIPLIER = 3;
+
+    ipakita(BASE + BONUS);
+    ipakita(BASE * MULTIPLIER);
+    ipakita((BASE + BONUS) * MULTIPLIER);
+    ipakita(BASE * 2 + BONUS * 4);
+}

@@ -102,9 +102,18 @@ export function foldConstants(func: TacFunction): TacFunction {
     optimized.push(instruction);
 
     if (instruction.op === "trace") {
-      // Debug trace does not change register values.
-      continue;
-    }
+  // Debug trace does not change register values.
+  continue;
+}
+
+if (instruction.op === "address") {
+  // Computing an address does not change previously
+  // known numeric register values.
+  // Invalidate only the destination register.
+  known.delete(instruction.dest);
+  continue;
+}
+
 
     // Conservative barrier for loads, stores, calls,
     // branches, jumps, and other operations.

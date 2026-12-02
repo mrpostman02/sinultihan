@@ -1,0 +1,9 @@
+buhat walay bawasi(tudlo tibuok numero) {
+    numero = numero - 10;
+}
+
+sugod() {
+    tibuok value = 50;
+    bawasi(value);
+    ipakita(value);
+}

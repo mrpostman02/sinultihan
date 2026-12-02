@@ -6,7 +6,19 @@ export interface ParserResult { ast: A.Program | null; errors: ParserError[] }
 const primitives = new Set([T.TIBUOK, T.TIPIK, T.TEKSTO, T.LETRA, T.BULEYANO]);
 const literals = new Set([T.INTEGER_LITERAL, T.FLOAT_LITERAL, T.STRING_LITERAL, T.CHAR_LITERAL, T.TINUOD, T.BAKAK]);
 const precedence: readonly (readonly T[])[] = [[T.OR], [T.AND], [T.EQUAL, T.NOT_EQUAL], [T.LESS_THAN, T.LESS_EQUAL, T.GREATER_THAN, T.GREATER_EQUAL], [T.PLUS, T.MINUS], [T.MULTIPLY, T.DIVIDE, T.MODULO]];
-const starters = new Set([...primitives, T.KUNG, T.SAMTANG, T.ALANG, T.BALIK, T.DAWAT, T.IPAKITA, T.IBALIK, T.LEFT_BRACE, T.IDENTIFIER]);
+const starters = new Set([
+  ...primitives,
+  T.KANUNAY,
+  T.KUNG,
+  T.SAMTANG,
+  T.ALANG,
+  T.BALIK,
+  T.DAWAT,
+  T.IPAKITA,
+  T.IBALIK,
+  T.LEFT_BRACE,
+  T.IDENTIFIER,
+]);
 const globals = new Set([...primitives, T.KANUNAY, T.MATANG, T.BUHAT, T.SUGOD, T.IDENTIFIER]);
 // Parse the language with handwritten grammar rules.
 export class Parser {
@@ -126,10 +138,15 @@ export class Parser {
   }
   // Read the statement that starts at the current token.
   private statement(): A.Statement {
-    const start = this.peek();
-    if (this.looksLikeDeclaration()) return this.declaration();
-    if (this.check(T.LEFT_BRACE)) return this.block();
-    if (this.match(T.IPAKITA)) {
+  const start = this.peek();
+
+  if (this.match(T.KANUNAY)) {
+    return this.constantDeclaration(this.previous());
+  }
+
+  if (this.looksLikeDeclaration()) return this.declaration();
+  if (this.check(T.LEFT_BRACE)) return this.block();
+  if (this.match(T.IPAKITA)) {
       this.consume(T.LEFT_PAREN); const args = this.arguments(T.RIGHT_PAREN); this.consume(T.SEMICOLON);
       return { kind: "PrintStatement", arguments: args, ...this.location(start) };
     }

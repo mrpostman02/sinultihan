@@ -15,6 +15,17 @@ describe("parser initial grammar", () => {
   it("accepts globals and empty main", () => {
     expect(source('teksto ngalan = "Ana"; buleyano ok = tinuod; sugod() {}').ast?.globals).toHaveLength(2);
   });
+  it("accepts local constant declarations", () => {
+  const result = source(
+    "sugod() { kanunay tibuok MAX = 100; }"
+  );
+
+  expect(result.errors).toHaveLength(0);
+  expect(result.ast).not.toBeNull();
+  expect(result.ast?.main.body[0]?.kind).toBe(
+    "ConstantDeclaration"
+  );
+});
   it("accepts optional variable initializers and required global constant initializers", () => {
     const result = source("kanunay tibuok MAX = 100; tibuok global; sugod() { tibuok edad; }");
     expect(result.errors).toEqual([]);
@@ -30,7 +41,8 @@ describe("parser initial grammar", () => {
       { kind: "PrintStatement", arguments: [{ value: "Edad:" }, { name: "edad" }, { value: 18 }] },
     ]);
   });
-  it.each(["", "tibuok edad = 18;", "sugod( {}", "sugod()", "sugod() {", "sugod() { tibuok = 18; }", "sugod() { tibuok edad 18; }", "sugod() { tibuok edad = ; }", "sugod() { ipakita(18,); }", "kanunay tibuok MAX; sugod() {}", "sugod() { kanunay tibuok MAX = 100; }", "sugod() { ipakita(18; }", "sugod() { ipakita(18) }", "sugod() {} sugod() {}", "ipakita(18); sugod() {}"]) ("rejects invalid syntax: %s", text => {
+  it.each(["", "tibuok edad = 18;", "sugod( {}", "sugod()", "sugod() {", "sugod() { tibuok = 18; }", "sugod() { tibuok edad 18; }", "sugod() { tibuok edad = ; }", "sugod() { ipakita(18,); }", "kanunay tibuok MAX; sugod() {}", 
+   "sugod() { ipakita(18; }", "sugod() { ipakita(18) }", "sugod() {} sugod() {}", "ipakita(18); sugod() {}"]) ("rejects invalid syntax: %s", text => {
     const result = source(text);
     expect(result.ast).toBeNull();
     expect(result.errors.length).toBeGreaterThanOrEqual(1);

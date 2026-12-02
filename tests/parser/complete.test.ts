@@ -93,7 +93,7 @@ describe("complete parser grammar", () => {
     expect(result.errors).toHaveLength(4);
   });
   it("always progresses across bad tokens, braces and EOF", () => {
-    for (const text of ["sugod() { ; ; ; }", "sugod() { kanunay tibuok n = 1; }", "} } } sugod() {}", "sugod() { kung ( {}", "sugod() { ipakita(", "buhat walay f( sugod() {}"])
+    for (const text of ["sugod() { ; ; ; }", "sugod() { kanunay tibuok n = ; }", "} } } sugod() {}", "sugod() { kung ( {}", "sugod() { ipakita(", "buhat walay f( sugod() {}"])
       expect(source(text).errors.length).toBeGreaterThan(0);
   });
   it("resets errors on repeated parsing and rejects invalid EOF streams", () => {

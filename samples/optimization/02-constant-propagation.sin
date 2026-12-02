@@ -3,4 +3,7 @@ kanunay tibuok LIMIT = 10;
 
 sugod() {
     ipakita(LIMIT + 5);
+    ipakita(LIMIT * 3);
+    ipakita(LIMIT + 20);
+    ipakita((LIMIT * 2) + 5);
 }

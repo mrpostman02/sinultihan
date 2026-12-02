@@ -1,0 +1,11 @@
+
+sugod() {
+    tibuok[] numeros = [10, 20, 30];
+
+    ipakita(numeros[0]);
+    ipakita(numeros[1]);
+
+    numeros[1] = 50;
+
+    ipakita(numeros[1]);
+}

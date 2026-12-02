@@ -28,7 +28,12 @@ export type TypeDeclaration = AstNode & (
   | { kind: "RecordTypeDeclaration"; name: string; fields: FieldDeclaration[] });
 export interface BlockStatement extends AstNode { kind: "BlockStatement"; statements: Statement[] }
 export interface PrintStatement extends AstNode { kind: "PrintStatement"; arguments: Expression[] }
-export type Statement = Declaration | PrintStatement | BlockStatement | (AstNode & (
+export type Statement =
+  | Declaration
+  | ConstantDeclaration
+  | PrintStatement
+  | BlockStatement
+  | (AstNode & (  
   | { kind: "AssignmentStatement"; target: Assignable; value: Expression }
   | { kind: "InputStatement"; target: Assignable }
   | { kind: "ReturnStatement"; value: Expression | null }

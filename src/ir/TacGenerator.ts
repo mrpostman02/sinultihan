@@ -35,10 +35,17 @@ class TacGenerator {
   declaration(node: Declaration | ConstantDeclaration, global: boolean): void {
     if (global) this.emit({ op: "trace", position: node.position });
     const source = node.initializer === null ? null : this.expression(node.initializer);
-    this.emit({
-      op: "declare", name: node.name, type: node.type, source,
-      constant: node.kind === "ConstantDeclaration", global, position: node.position,
-    });
+    
+this.emit({
+  op: "declare",
+  name: node.name,
+  type: node.type,
+  source,
+  constant: node.kind === "ConstantDeclaration",
+  global,
+  position: node.position,
+});
+
   }
 
   // Run a block inside its own scope.
@@ -58,9 +65,10 @@ class TacGenerator {
     const start = this.emit({ op: "trace", position });
 
     switch (node.kind) {
-      case "Declaration":
-        this.declaration(node, false);
-        break;
+  case "Declaration":
+  case "ConstantDeclaration":
+    this.declaration(node, false);
+    break;
       case "AssignmentStatement":
         this.emit({ op: "store", address: this.address(node.target), source: this.expression(node.value), position });
         break;
